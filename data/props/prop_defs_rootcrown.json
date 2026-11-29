@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "props": {
+  "rootcrown_tower_dark": {
+   "w": 123,
+   "h": 152,
+   "anchor": [
+    63,
+    152
+   ],
+   "base_width": 72,
+   "solid": true,
+   "colliders": [
+    [
+     -22.0,
+     -14.0,
+     10.0
+    ],
+    [
+     -8.0,
+     -16.0,
+     11.0
+    ],
+    [
+     6.0,
+     -16.0,
+     11.0
+    ],
+    [
+     20.0,
+     -14.0,
+     10.0
+    ]
+   ],
+   "image": "rootcrown_tower_dark.png",
+   "locked": true,
+   "note": "the forest beacon, dark, crowned by the Colossus's roots; lit once the guardian falls (state pair)",
+   "state_pair": [
+    "rootcrown_tower_dark",
+    "rootcrown_tower_lit"
+   ]
+  },
+  "rootcrown_tower_lit": {
+   "w": 123,
+   "h": 152,
+   "anchor": [
+    63,
+    152
+   ],
+   "base_width": 72,
+   "solid": true,
+   "colliders": [
+    [
+     -22.0,
+     -14.0,
+     10.0
+    ],
+    [
+     -8.0,
+     -16.0,
+     11.0
+    ],
+    [
+     6.0,
+     -16.0,
+     11.0
+    ],
+    [
+     20.0,
+     -14.0,
+     10.0
+    ]
+   ],
+   "image": "rootcrown_tower_lit.png",
+   "locked": true,
+   "note": "the forest beacon lit: a blue-white flame in its broken top, blue light in its crack (state pair)",
+   "state_pair": [
+    "rootcrown_tower_dark",
+    "rootcrown_tower_lit"
+   ]
+  }
+ }
+}

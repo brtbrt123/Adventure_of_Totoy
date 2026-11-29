@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 
 func set_scene(id: StringName) -> void:
 	set_music_active(id in [&"village_layered"])
-	ambience_active = id in [&"woodland_layered", &"forest_layered", &"root_hollow_layered", &"glade_layered", &"hollow_trial_layered"]
+	ambience_active = id in [&"woodland_layered", &"forest_layered", &"root_hollow_layered", &"glade_layered", &"hollow_trial_layered", &"rootcrown_layered"]
 	if ambience_active and not ambience.playing and DisplayServer.get_name() != "headless":
 		ambience.play()
 
@@ -85,6 +85,12 @@ func handle_event(event: GameEvent, scene: StringName = &"arena") -> void:
 	super.handle_event(event,scene)
 	var mob_type: String = String(event.data.get("type",mob_types.get(int(event.data.get("mob_id",event.data.get("target_id",-1))),"mossling")))
 	if handle_warden_event(event, mob_type):
+		return
+	if event.type == &"posture_broken":  # only the Colossus has a posture on the road
+		cue("posture_break", event.tick)
+		return
+	if mob_type == "colossus" and event.type in [&"mob_alerted", &"mob_defeated"]:  # it rises, it falls: the arena's heavy blows
+		cue("golem_stomp" if event.type == &"mob_alerted" else "golem_slam", event.tick)
 		return
 	match event.type:
 		&"mob_alerted":cue(mob_type+"_alert",event.tick,0.65)

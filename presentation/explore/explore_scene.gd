@@ -20,6 +20,13 @@ const CreatureGlow := preload("res://presentation/explore/creature_glow.gd")
 var creature_effects: CreatureEffects = CreatureEffects.new()
 var creature_glow: CreatureGlow
 const WardenEffects := preload("res://presentation/explore/warden_effects.gd")
+const ColossusView := preload("res://presentation/explore/colossus_view.gd")
+var colossus_view: ColossusView = ColossusView.new()  # the road's Colossus: body, camera, outline, edges, light, blows
+var _camera_framed: bool = false  # the view frames the Colossus's fight
+var _camera_blending: bool = false  # the view is still sliding between following the hero and framing the fight
+const LAMP_SHADOW_EASE: float = 0.12  # how much of the way the shadow turns toward its target each frame
+var _lamp_shadows: Dictionary = {}  # per character: the eased lamp-shadow vector
+const LAMP_SHADOW_LENGTH: float = 2.0  # ground shift per pixel of height, right next to a light
 var _static_lamps: Dictionary = {}  # the props' lamp plan of the scene (EnvironmentLight.lamp_plan)
 var _moving_lamps: int = 0  # lamps added for moving mobs last snapshot
 const TrialArt := preload("res://presentation/explore/trial_scene_art.gd")
@@ -49,6 +56,10 @@ var defeat_started_tick: int = -1
 var world_cues: Array[Dictionary] = []
 const EncounterEffects := preload("res://presentation/explore/encounter_effects.gd")
 var encounter_effects: EncounterEffects
+const HitNumbers := preload("res://presentation/explore/hit_numbers.gd")
+const BarDrain := preload("res://presentation/explore/bar_drain.gd")
+var hit_numbers: HitNumbers  # Totoy's hits: chunky numbers and the "xN HITS" counter (the owner's yes, 2026-11-28)
+var bar_drain: BarDrain = BarDrain.new()  # the cream chunk of lost health on each mob's bar
 const ProgressionView := preload("res://presentation/explore/progression_view.gd")
 var progression_view: ProgressionView
 
@@ -66,6 +77,7 @@ const AMBIENT: Dictionary = {
 	&"woodland_layered": Color(0.9, 0.94, 0.88),
 	&"root_hollow_layered": Color(0.88, 0.93, 0.87),
 	&"hollow_trial_layered": Color(0.88, 0.93, 0.87),
+	&"rootcrown_layered": Color(0.88, 0.93, 0.87),  # v2 is built from Root Hollow's art: the same ambient
 	&"arena": Color(1, 1, 1),
 	&"village_layered": Color(0.93, 0.89, 0.84),
 	&"glade_layered": Color(0.88, 0.95, 0.94),
@@ -88,7 +100,7 @@ const HINTS: Dictionary = {&"npc": "[E] TALK", &"chest": "[E] OPEN", &"sign": "[
 const HINT_OVERRIDES: Dictionary = {&"root_gate": "[E] LOOK"}
 ## The hint floats this far above an object's feet (people: their height + 8).
 const OBJECT_HINT_HEIGHT: float = 30.0
-const DEBUG_SCENES: Dictionary = {"debug_scene_woodland": &"woodland_layered", "debug_scene_hollow": &"root_hollow_layered", "debug_scene_village": &"village_layered", "debug_scene_forest": &"forest_layered", "debug_scene_glade": &"glade_layered", "debug_scene_arena": &"arena", "debug_scene_village_layered": &"village_layered", "debug_scene_glade_layered": &"glade_layered", "debug_scene_forest_layered": &"forest_layered", "debug_scene_trial": &"hollow_trial_layered"}
+const DEBUG_SCENES: Dictionary = {"debug_scene_woodland": &"woodland_layered", "debug_scene_hollow": &"root_hollow_layered", "debug_scene_village": &"village_layered", "debug_scene_forest": &"forest_layered", "debug_scene_glade": &"glade_layered", "debug_scene_arena": &"arena", "debug_scene_village_layered": &"village_layered", "debug_scene_glade_layered": &"glade_layered", "debug_scene_forest_layered": &"forest_layered", "debug_scene_trial": &"hollow_trial_layered", "debug_scene_rootcrown": &"rootcrown_layered"}
 
 var core: ExploreCore
 var snapshot: ExploreCore.ExploreSnapshot
@@ -138,6 +150,8 @@ func _ready() -> void:
 	add_child(progression_view)
 	encounter_effects = EncounterEffects.new()
 	add_child(encounter_effects)
+	hit_numbers = HitNumbers.new()
+	add_child(hit_numbers)
 	practice_view = PracticeView.new()
 	add_child(practice_view)
 	creature_glow = CreatureGlow.new()  # the healing particles' additive glow, over the world and under the HUD
@@ -233,6 +247,7 @@ func ground_texture(scene: StringName) -> Texture2D:
 ## Builds the core of `scene` with the hero at `entry` (or on `checkpoint` when given, the CONTINUE case), shows the
 ## scene name and saves the scene as the current one. The arena is not explored: it loads the Colossus fight.
 func enter_scene(scene: StringName, entry: StringName = &"", checkpoint: StringName = &"") -> void:
+	_lamp_shadows.clear()
 	if scene == SceneDefs.ARENA:
 		_save_progress(SceneDefs.ARENA, &"ruins_gate")
 		change_scene.call(ARENA_SCENE)
@@ -275,6 +290,9 @@ func enter_scene(scene: StringName, entry: StringName = &"", checkpoint: StringN
 	hero_hit_tick = -1000
 	world_cues.clear()
 	encounter_effects.clear()
+	hit_numbers.clear()
+	bar_drain.clear()
+	colossus_view.clear()
 	creature_effects.clear()
 	trial_fx.clear()
 	progression_view.clear()
@@ -295,11 +313,13 @@ func enter_scene(scene: StringName, entry: StringName = &"", checkpoint: StringN
 	_choose_frames()
 	practice_view.sync(snapshot, practice_effects, frames, sprites)
 	encounter_effects.sync(snapshot, colors, frames, sprites)
+	hit_numbers.sync(snapshot, colors)
+	bar_drain.sync(snapshot)
 	creature_effects.sync(snapshot)
 	trial_fx.sync(snapshot.scene_id,snapshot.tick)
 	progression_view.sync(snapshot, colors, frames, sprites)
 	progression_view.visible=not character_menu.is_open and snapshot.dialogue.is_empty() and not conversation.controls_open
-	_update_camera()
+	_update_camera(true)
 	queue_redraw()
 
 
@@ -419,8 +439,15 @@ func advance(intent: InputFrame) -> void:
 	_choose_frames()
 	practice_view.sync(snapshot, practice_effects, frames, sprites)
 	encounter_effects.sync(snapshot, colors, frames, sprites)
+	hit_numbers.sync(snapshot, colors)
+	bar_drain.sync(snapshot)
 	creature_effects.sync(snapshot)
 	shake_left = maxi(shake_left, creature_effects.fx.take_shake())  # the mobs' heavy blows shake the view
+	for blow: Dictionary in colossus_view.landed(snapshot):  # the Colossus's blows land: the arena's sound, shake and dust
+		practice_view.audio.cue(String(blow["cue"]), snapshot.tick)
+		if bool(blow["heavy"]):
+			shake_left = maxi(shake_left, 4)
+			_burst(blow["at"], 18, colors["j"], 1.4)
 	progression_view.sync(snapshot, colors, frames, sprites)
 	progression_view.visible=not character_menu.is_open and snapshot.dialogue.is_empty() and not conversation.controls_open
 	_update_camera()
@@ -460,11 +487,12 @@ func _on_event(event: GameEvent) -> void:
 		practice_view.audio.mob_types[int(mob["id"])] = String(mob["type"])
 	hud.combat_event(event)
 	encounter_effects.handle_event(event, snapshot)
+	hit_numbers.handle_event(event, snapshot)
 	practice_view.audio.handle_event(event, snapshot.scene_id)
 	if event.type in [GameEvent.MOB_DEFEATED,GameEvent.ITEM_USED,GameEvent.HERO_RESPAWNED]:
 		world_cues.append({"type":event.type,"tick":snapshot.tick,"at":event.data.get("position",snapshot.hero.position)})
 	if event.type == GameEvent.ENCOUNTER_CLEARED:
-		toast_message = "CLEARING CLEARED"
+		toast_message = "THE GUARDIAN FALLS" if event.data.get("encounter_id", &"") == &"rootcrown" else "CLEARING CLEARED"
 		toast_ticks = 110
 	match event.type:
 		GameEvent.QUEST_COMPLETED, GameEvent.STAT_SPENT, GameEvent.STATS_RESET:
@@ -525,9 +553,13 @@ func _on_event(event: GameEvent) -> void:
 			var finisher: bool = (int(event.data.get("combo_index", 0)) >= snapshot.hero.combo_max and snapshot.hero.combo_max > 0) or event.data.get("skill_id", &"") == &"moon_cleave" or bool(event.data.get("ward_release", false))
 			if bool(event.data.get("lightning_strike", false)):
 				return  # the sky strike draws its own burst (lightning_strike)
-			on_hero_hit(event.tick, event.data["position"], Vector2(event.data["position"]) + Vector2(0, -12), counter, finisher, event.data.get("skill_id", event.data.get("aspect_id", &"")))
+			var spark: Vector2 = fx_target_contact(int(event.data.get("target_id", -1)), Vector2(event.data["position"]) + Vector2(0, 2))
+			on_hero_hit(event.tick, event.data["position"], spark, counter, finisher, event.data.get("skill_id", event.data.get("aspect_id", &"")))
 			if snapshot.hero.weapon_form == Weapons.FORM_LIGHTNING:
 				_add_lightning_fx({"kind": "spark", "tick": event.tick, "at": Vector2(event.data["position"]) + Vector2(0, -12), "life": LightningEffects.sequence_length(LightningEffects.SPARK_TICKS)})
+		GameEvent.POSTURE_BROKEN:  # the Colossus cracks open: the counter window
+			shake_left = maxi(shake_left, 6)
+			_burst(Vector2(event.data.get("position", snapshot.hero.position)) - Vector2(0, ColossusView.CHEST), 16, colors["p"], 1.2)
 		GameEvent.MOB_STAGGERED:
 			practice_effects.append({"type": event.type, "tick": snapshot.tick, "at": event.data["position"], "perfect": false})
 		GameEvent.TRAINING_POST_HIT:
@@ -625,6 +657,9 @@ func jump_to(scene: StringName) -> void:
 	if scene == &"hollow_trial_layered":  # T: the trial can be played again (debug only: the won flag and the opened chest are cleared)
 		var replay: Array[StringName] = core.story_flags.filter(func(f: StringName) -> bool: return f != &"cleared_hollow_trial" and f != &"trial_chest_opened")
 		core.set_story_flags(replay)
+	if scene == SceneDefs.ROOTCROWN_LAYERED:  # Y: the Colossus can be fought again (debug only: its win is cleared, the beacon goes dark)
+		var again: Array[StringName] = core.story_flags.filter(func(f: StringName) -> bool: return f != &"cleared_rootcrown" and f != &"killed_rootcrown_1")
+		core.set_story_flags(again)
 	snapshot=core.snapshot()
 	_save_progress(core.scene_id,core.last_checkpoint)
 	begin_transition(scene, &"")
@@ -675,6 +710,7 @@ func hint_anchor() -> Vector2:
 func open_menu() -> bool:
 	if character_menu.is_open or fade_phase != &"" or not snapshot.dialogue.is_empty():
 		return false
+	character_menu.progression = snapshot  # the menu picks its first tab from the current quest step (Edda's lesson opens on GEAR)
 	character_menu.open()
 	_update_hud()
 	return true
@@ -727,12 +763,23 @@ func _save_loadout() -> void:
 
 # --- drawing ---
 
-## Follows the hero on a fixed 384x216 screen, locked to his rounded position and clamped to the scene (the arena's rule).
-func _update_camera() -> void:
+## Follows the hero on a fixed 384x216 screen, locked to his rounded position and clamped to the scene (the arena's rule). In the
+## Colossus's fight it slides toward the boss so the whole body stays on screen (ColossusView.fight_view), easing in and out;
+## `snap` (a new scene) jumps.
+func _update_camera(snap: bool = false) -> void:
 	if camera == null or snapshot == null:
 		return
 	var half: Vector2 = VIEW_SIZE * 0.5
-	view_origin = (snapshot.hero.position.round() - half).clamp(Vector2.ZERO, (snapshot.size - VIEW_SIZE).max(Vector2.ZERO))
+	var target: Vector2 = (snapshot.hero.position.round() - half).clamp(Vector2.ZERO, (snapshot.size - VIEW_SIZE).max(Vector2.ZERO))
+	var boss: Dictionary = ColossusView.fighting(snapshot)
+	if not boss.is_empty():
+		target = ColossusView.fight_view(snapshot.hero.position, boss, frames, snapshot.size)
+	if (not boss.is_empty()) != _camera_framed:
+		_camera_framed = not boss.is_empty()
+		_camera_blending = not snap
+	var step: Array = ColossusView.ease_view(view_origin, target, _camera_blending and not snap)
+	view_origin = step[0]
+	_camera_blending = step[1]
 	camera.position = view_origin + half
 	camera.force_update_scroll()
 
@@ -788,8 +835,11 @@ func fx_spin_contacts(event: GameEvent) -> Array[Vector2]:
 	return out
 
 
-## A mob's body: a little above its feet.
-func fx_target_contact(_target_id: int, fallback: Vector2) -> Vector2:
+## A mob's body: a little above its feet (the Colossus: its side toward the hero, at chest height).
+func fx_target_contact(target_id: int, fallback: Vector2) -> Vector2:
+	for mob: Dictionary in snapshot.mobs:
+		if int(mob["id"]) == target_id and ColossusView.is_colossus(mob):
+			return ColossusView.contact(mob, snapshot.hero.position)
 	return fallback + Vector2(0, -14)
 
 
@@ -870,7 +920,11 @@ func drawables() -> Array[Dictionary]:
 		out.append({"kind": &"npc", "id": npc["id"], "at": npc["position"], "frame": String(npc_frames.get(npc["id"], "")), "left": bool(npc["facing_left"]), "shadow": HERO_SHADOW_RADIUS * height / HERO_HEIGHT, "tint": tint, "height": height})
 	out.append({"kind": &"hero", "id": &"totoy", "at": snapshot.hero.position, "frame": hero_frame, "left": facing_left, "shadow": HERO_SHADOW_RADIUS, "tint": tint, "height": HERO_HEIGHT})
 	for mob: Dictionary in snapshot.mobs:
+		if ColossusView.is_colossus(mob):  # a front view: never mirrored
+			out.append({"kind": &"mob", "id": str(mob["id"]), "at": mob["position"], "frame": ColossusView.FRAME, "left": false, "shadow": float(mob["radius"]) * 0.9, "tint": tint, "height": ColossusView.HEIGHT, "mob": mob})
+			continue
 		out.append({"kind": &"mob", "id": str(mob["id"]), "at": mob["position"], "frame": MobView.frame(mob, snapshot.telegraphs, snapshot.tick, int(creature_effects.warden.hits.get(int(mob["id"]), -1000))), "left": Vector2(mob["facing"]).x < 0.0, "shadow": WardenEffects.SHADOW_RADIUS if mob["type"] == &"warden" else float(mob["radius"]), "tint": tint, "height": 81.0 if mob["type"] == &"warden" else 30.0, "mob": mob})
+	out.append_array(colossus_view.effect_items(snapshot, tint))  # the Colossus's thorns and stone landings stand on the floor
 	out.append_array(AmbientFireflies.drawables(snapshot.scene_id, snapshot.tick, snapshot.size))
 	if SceneDefs.LAYERED.has(snapshot.scene_id):
 		var props: Array[Dictionary]=PropsLayer.drawables(prop_placements,frames,_visible_world_rect().grow(8))
@@ -915,6 +969,9 @@ func _draw() -> void:
 		draw_texture_rect_region(sprites,Rect2((at-Vector2.ONE*diameter/2).round(),Vector2.ONE*diameter),Rect2(f["x"]+6,f["y"]+6,28,28))
 	for tell: Snapshots.TelegraphSnapshot in snapshot.telegraphs:
 		TelegraphView.draw_warning(self, tell, snapshot.tick, colors["x"] if tell.kind == &"gold" else colors["z"], colors["y"] if tell.kind == &"gold" else colors["A"], colors["0"])
+	ColossusView.draw_glowing_edges(self, snapshot, colors)  # the boss's warnings stay bright on the night floor
+	for stone: Dictionary in colossus_view.stone_shadows(snapshot):  # a thrown stone's shadow grows where it will land
+		ActorShadow.draw(self, stone["at"], float(stone["radius"]), shadow_strength())
 	_draw_lightning_ground()
 	_draw_coil_ground()
 	_draw_staff_ground()
@@ -938,14 +995,15 @@ func _draw() -> void:
 				ActorShadow.draw(self, item["at"], item["shadow"], shadow_strength())
 	for item: Dictionary in items:
 		_draw_item(item)
+	colossus_view.draw_stones(self, snapshot, frames, sprites, ambient())  # a thrown stone in the air, over everything
 	_draw_ward_echo_front(shake_offset())
 	_draw_aspects_front()
 	for item: Dictionary in items:
 		if item["kind"] == &"npc" and bubbles.has(item["id"]):
 			_draw_bubble(Vector2(item["at"]) - Vector2(0, float(item["height"]) + 6.0))
 	for tell: Snapshots.TelegraphSnapshot in snapshot.telegraphs:
-		if TelegraphView.warning_visible(tell, snapshot.tick):
-			TelegraphView.draw_marker(self, tell, colors["x"] if tell.kind == &"gold" else colors["z"], colors["0"])
+		if TelegraphView.warning_visible(tell, snapshot.tick) and tell.attack != ColossusView.BRIAR:  # a zone: its red fill says enough
+			TelegraphView.draw_marker(self, tell, colors["x"] if tell.kind == &"gold" else colors["z"], colors["0"], snapshot.size)
 	draw_hero_impacts()
 	_draw_skill_effect(shake_offset())
 	_draw_skill_projectiles(shake_offset())
@@ -963,7 +1021,8 @@ func _draw() -> void:
 	if not snapshot.training.is_empty() and int(snapshot.training["since_hit"]) < 8:
 		draw_arc(snapshot.training["center"], 10.0 + float(snapshot.training["since_hit"]) * 0.5, 0, TAU, 24, colors["1"], 1.0)
 	for mob: Dictionary in snapshot.mobs:
-		MobView.decorate(self, mob, colors, snapshot.hero.position, frames, sprites)
+		if not ColossusView.is_colossus(mob):  # its bars are the HUD's boss panel
+			MobView.decorate(self, mob, colors, snapshot.hero.position, frames, sprites)
 	creature_effects.draw_overlay(self, snapshot, frames, sprites, colors)
 	if snapshot.scene_id == &"hollow_trial_layered":
 		TrialFX.draw_altar_progress(self,snapshot.trial,colors,TrialArt.altar_at(prop_placements))
@@ -985,6 +1044,9 @@ func hero_hit_flash() -> bool:
 
 
 func _draw_item(item: Dictionary) -> void:
+	if item["kind"] == &"colossus_fx":
+		colossus_view.draw_effect(self, item, frames, sprites)
+		return
 	if item["kind"] == &"firefly":
 		AmbientFireflies.draw(self, item)
 		return
@@ -997,6 +1059,10 @@ func _draw_item(item: Dictionary) -> void:
 			rect.position += offset
 			drawn["rect"] = rect
 		PropsLayer.draw(self, drawn, sprites, ambient())
+		return
+	if item["kind"] == &"mob" and ColossusView.is_colossus(item["mob"]):
+		colossus_view.draw_body(self, item, frames, sprites, snapshot.telegraphs, snapshot.tick)
+		colossus_view.draw_hero_ghost(self, item["mob"], snapshot.hero.position, hero_frame, facing_left, frames, sprites, ambient())
 		return
 	var at: Vector2 = Vector2(item["at"]).round()
 	var radius: float = float(item["shadow"])
@@ -1037,7 +1103,43 @@ func _draw_actor_cast(item: Dictionary) -> void:
 	var frame: Dictionary = frames[item["frame"]]
 	draw_set_transform_matrix(EnvironmentLight.actor_transform(item["at"], frame, bool(item["left"])))
 	draw_texture_rect_region(sprites, Rect2(Vector2.ZERO, Vector2(frame["w"], frame["h"])), Rect2(frame["x"], frame["y"], frame["w"], frame["h"]), Color(0, 0, 0, EnvironmentLight.ACTOR_SHADOW_ALPHA))
+	var lamp: Vector2 = _lamp_shadow(item["at"], str(item.get("id", "")))
+	if lamp != Vector2.ZERO:
+		draw_set_transform_matrix(EnvironmentLight.actor_transform(item["at"], frame, bool(item["left"]), lamp))
+		draw_texture_rect_region(sprites, Rect2(Vector2.ZERO, Vector2(frame["w"], frame["h"])), Rect2(frame["x"], frame["y"], frame["w"], frame["h"]), Color(0, 0, 0, EnvironmentLight.LAMP_SHADOW_ALPHA))
 	draw_set_transform(shake_offset())
+
+
+## The ground shift per pixel of height of the shadow the nearest lamp or glow stone throws from a character at `feet`. It points away
+## from the light; it is nothing right under the light, longest a little way out, and shrinks to nothing at the edge of the light's
+## reach (the shadow pass cannot fade, so the length does the fading). The direction is eased over a few frames per character, so
+## walking round a lamp turns the shadow smoothly instead of snapping it.
+func _lamp_shadow(feet: Vector2, key: String) -> Vector2:
+	var target: Vector2 = Vector2.ZERO
+	if snapshot != null and not _static_lamps.is_empty():
+		var points: PackedVector4Array = _static_lamps["points"]
+		var best_weight: float = 0.0
+		for i: int in range(0, int(_static_lamps["count"]) - 1, 2):
+			var halo: Vector4 = points[i]
+			if halo.w <= 0.0:
+				continue
+			var base: Vector2 = Vector2(points[i + 1].x, points[i + 1].y)  # the fixture's foot on the floor
+			var delta: Vector2 = feet - base
+			var reach: float = halo.z * 2.2
+			var d: float = delta.length()
+			if d < 0.5 or d >= reach:
+				continue
+			var near: float = smoothstep(2.0, 38.0, d)  # standing under the light: almost no shadow
+			var far: float = 1.0 - smoothstep(reach * 0.3, reach, d)
+			var weight: float = near * far
+			if weight > best_weight:
+				best_weight = weight
+				target = Vector2(delta.x / d, delta.y / d * 0.8) * (LAMP_SHADOW_LENGTH * weight)
+	var eased: Vector2 = (_lamp_shadows.get(key, Vector2.ZERO) as Vector2).lerp(target, LAMP_SHADOW_EASE)
+	if eased.length() < 0.01:
+		eased = Vector2.ZERO
+	_lamp_shadows[key] = eased
+	return eased
 
 
 func shadow_strength() -> float:
@@ -1130,12 +1232,24 @@ func _sync_moving_lights() -> void:
 	moving.append_array(staff_lamps())  # the Star Staff's circle, meteor, blast and crater light the ground
 	moving.append_array(impact_lamps())  # hits, parries, the weapon forms and the aspects flash on the ground
 	moving.append_array(creature_effects.fx.lamps(snapshot.tick))  # the mobs' slams, releases and pops
+	moving.append_array(ColossusView.lamps(snapshot))  # the song's light in the Colossus's chest
 	if moving.is_empty() and _moving_lamps == 0:
 		return
 	var points: PackedVector4Array = (_static_lamps["points"] as PackedVector4Array).duplicate()
 	var colours: PackedVector3Array = (_static_lamps["colours"] as PackedVector3Array).duplicate()
 	var cores: PackedVector3Array = (_static_lamps["core_colours"] as PackedVector3Array).duplicate()
 	var count: int = int(_static_lamps["count"])
+	if count + moving.size() > EnvironmentLight.MAX_LIGHTS:  # too many: the props' lights that cannot reach the screen give way
+		var seen: Rect2 = Rect2(view_origin, VIEW_SIZE)
+		var kept: int = 0
+		for i: int in count:
+			var p: Vector4 = points[i]
+			if seen.grow(absf(p.z)).has_point(Vector2(p.x, p.y)):
+				points[kept] = p
+				colours[kept] = colours[i]
+				cores[kept] = cores[i]
+				kept += 1
+		count = kept
 	for lamp: Dictionary in moving:
 		if count >= EnvironmentLight.MAX_LIGHTS:
 			break
@@ -1196,6 +1310,7 @@ func _update_hud() -> void:
 	hud.training_feedback = toast_message if toast_ticks > 0 else ""
 	hud.training_at = Vector2(snapshot.training.get("center", Vector2.INF)) - view_origin
 	hud.sync_combat(snapshot)
+	hud.road_boss = ColossusView.fighting(snapshot) if not character_menu.is_open else {}
 	practice_view.audio.mob_types.clear()
 	for mob: Dictionary in snapshot.mobs: practice_view.audio.mob_types[int(mob["id"])] = String(mob["type"])
 	practice_view.audio.sync_wardens(snapshot.mobs, snapshot.telegraphs, snapshot.tick, snapshot.scene_id)
@@ -1218,7 +1333,6 @@ func _update_hud() -> void:
 	hud.queue_redraw()
 	character_menu.progression=snapshot
 	character_menu.snapshot = loadout_core.snapshot()
-	character_menu.colors = colors
 	character_menu.atlas = sprites
 	character_menu.frames = frames
 	character_menu.queue_redraw()

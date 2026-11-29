@@ -1,3 +1,496 @@
+## Hit feedback wired: damage numbers, hit counter, the mob bar and level (2026-11-28, Claude, committed 9ac8a9b6)
+
+Owner: "Yes, wire them". In the game: `hit_numbers.gd` (chunky numbers per hit, kills and counters bigger, "xN HITS"), the new bar
+and level badge over every mob with its drain chunk (`MobView.draw_bar`, `bar_drain.gd`); the old mob numbers and the old bar and
+"L1" label are retired. New `tests/smoke_hit_feedback.gd` (HIT FEEDBACK OK). The wired game matches the approved run pixel for pixel
+(280 pictures). Full harness: exit 0, all 58 suites passed (57 and the new smoke).
+
+## Hit feedback proposed: damage numbers, hit counter, the mob bar and level (2026-11-28, Claude, committed 9ac8a9b6; approved)
+
+The owner sent a TikTok devlog as a reference (damage text, mob health bars, satisfying kills). New, not wired:
+`presentation/explore/hit_numbers.gd` (chunky pixel numbers per hit, bigger counters and killing blows, "xN HITS"),
+a target bar at the top (dropped: the owner, "remove the hp bar at the top of the screen just improve the healthbar and lvl design on
+the top of the mob"), so `MobView.draw_bar` (off by default) redraws the bar over each mob with a framed level badge and a drain
+chunk (`presentation/explore/bar_drain.gd`). Shown as a real-game before/after GIF of the same fight and a 4x close-up
+(`presentation/review/hit_feedback/`). Gold and red stay off them (combat cues). Kills (slice, ash, hit-stop) are part 3. Plan:
+[[PLAN_hit_feedback]].
+
+## Step 5: effects for the five other attacks kept from the arena, in the game (2026-11-28, Claude, committed 65476296)
+
+Owner judged real-game GIFs (`capture_5.gd -- --gifs`: each attack with its warning, the hits and the proposed effect as a mock),
+then "Wire all five". `fx_colossus_slam_1..15` installed (PixelFX ground-slam); `colossus_view.gd` plays the Slam's and each Combo
+blow's impact, stone shards round the Stomp's ring and along the Shards' lanes, pale dust trailing the Charge. Every Colossus attack
+now has its own effect. Smoke COLOSSUS OK (all ten forced attacks play their effect). The wired capture matches the mocks except for
+depth (`presentation/review/colossus_5/colossus_5_mock_vs_wired.png`). The five GIFs are 6 to 8 MB each and, with the sweep's two in-game GIFs (10 MB each), stay out of git (untracked in their folders).
+Details: [[PLAN_colossus_step5]].
+Full harness: exit 0, all 57 suites passed.
+
+## The Gold Sweep's arm swing reworked, and its dust, in the game (2026-11-28, Claude, committed 65476296)
+
+Owner asked for "a gif with full effect even the gold mark" (`presentation/review/colossus_sweep/capture_sweep.gd`: the real game,
+the swing and dust mocked, `colossus_sweep_in_game.gif`), then "Looks good, wire it". Wired: 89 body frames installed (only the
+Sweep's changed; the rim seeds now follow frame names), `fx_colossus_dust_1..8` (PixelFX blunt-hit, pale stone), the swing timing
+and the dust across the real cone in `colossus_view.gd`; atlas 2048x6320. Smoke COLOSSUS OK (89 frames, the Sweep plays its dust).
+The wired capture (`colossus_sweep_wired.gif`) matches the approved mock pixel for pixel through the swing. The other five step 5
+effects (Slam, Combo, Stomp, Shards, Charge) are still proposals. Full harness: exit 0, all 57 suites passed.
+
+Owner asked whether the arm swing is a proper animation (it was not: 2 strike frames in about 3 ticks, the arm ending limp, no
+trail), then "Yes, rework it". `tools/art/rig_colossus.py`: arm shortening and motion smears; the Sweep now 2 windup, 4 swing
+(an arc across the chest, the body twisting, a pale smear) and 2 recover frames. Before/after GIF at the real timing (and slowed):
+`presentation/review/colossus_sweep/`. Not installed or wired. Details: [[PLAN_colossus_step4]].
+
+## Step 5 proposed: effects for the six attacks kept from the arena (2026-11-28, Claude, committed 65476296)
+
+Owner: "Effects first". Gold Slam, Combo, Stomp, Sweep, Shards and Charge had only sounds and shakes. Proposed (a labelled mock
+over the real fight, `presentation/review/colossus_5/colossus_5_effects.png`): PixelFX `impacts/ground-slam` in stone with the
+song's blue for the Slam and each Combo blow; the approved stone shards round the Stomp's ring and racing along the Shards' lanes;
+PixelFX `impacts/blunt-hit` as pale dust across the Sweep's cone and along the Charge's lane. `tools/art/import_pixelfx.py` gained
+the two renders and `--only <name>`. Nothing wired. Plan: [[PLAN_colossus_step5]].
+
+## Step 4c: the Colossus's rigged body in the game (2026-11-28, Claude, committed fefb3742)
+
+**Owner's playtest of the new body (2026-11-28): "yeah its good for now".** No changes asked for.
+
+Owner: "Approve, do 4c". The 86 frames are installed (`tools/art/rig_colossus.py --install`: `art/src/colossus_<set>_right_<n>.txt`,
+`presentation/explore/colossus_frames.json` with fists and chest per frame); validate, build (atlas 2048x6294), preview (26 pages),
+import; the contact sheets' `.import` files restored from HEAD. `colossus_view.gd` picks the frame from the snapshot only
+(`body_frame`: state, state_ticks, `attack_id`, its warnings' ticks), the stand-in's offsets are gone, the chest light follows the
+frame, the boulder is held overhead then thrown (still lands on the warned tick), the appearing breaks the floor (shards, dust,
+stomps, shakes), and the camera keeps its reach in view where it fits. Core: `COLOSSUS_WAKE_TICKS` 90 -> 150. Smoke checks every
+body frame and the appearing, attacks and death playing (COLOSSUS OK); core 609 pass. Real captures:
+`presentation/review/colossus_4c/colossus_4c_body.png` and `colossus_4c_appear.gif`. Details: [[PLAN_colossus_step4]].
+Full harness (`python harness/checks/run_tests.py --worktree . --timeout 400`): exit 0, all 57 suites passed. Not judged by me: how the
+body feels in motion (the owner's playtest).
+
+## Step 4b: every body frame of the Colossus (2026-11-28, Claude, committed fefb3742; approved)
+
+Owner: "Approve, do 4b" (the 4a look and the appearing approved). `tools/art/rig_colossus.py --frames` now poses all 86 frames
+(sleep 2, appear 25, idle 4, walk 6, slam 6, sweep 5, shards 4, stomp 4, charge 5, snare 4, boulder 3, grab 4, broken 2, stagger 2,
+roar 2, death 8) into `art/reference/colossus_body_v1/frames/` with `frames.json` (feet, fist and chest attachment points, the
+appearing's ticks). New in the rig: arm offsets, shoulders as a part, clipping, the crumble (stone-shaped chunks and a heap of
+outlined stones). All frames pass the art rules. `tools/art/make_colossus_4b_review.py`: two sheets and 17 GIFs at real timing in
+`presentation/review/colossus_4b/` (PREVIEWS composited by Python). Nothing wired, no game file changed. Which attack plays which
+set, and step 4c: [[PLAN_colossus_step4]].
+
+## Step 4a: the Colossus's body rigged from the approved concept, and its appearing (2026-11-28, Claude, committed fefb3742; approved)
+
+Owner: "OKAY LETS START ALSO WE NEED AN ANIMATION WHEN HE IS APPEARING" (step 4 by the recommended way: rig the approved concept).
+New `tools/art/rig_colossus.py`: the concept's golem cut into six parts (two arms, head, two root legs, body), posed at the concept's
+size, shrunk to 116 px and snapped to Totoy 36 (no gold or red, hard alpha); the song's light in four states; a rim of broken
+earth while sunk. 16 poses in `art/reference/colossus_body_v1/` (key poses and the ten of the appearing). New
+`tools/art/make_colossus_4a_review.py`: `presentation/review/colossus_4a/colossus_4a_poses.png`, `colossus_4a_appear.gif` (the
+appearing at game speed: a mossy mound, the song wakes, the fists burst out with stone shards, it pulls itself up and roars;
+proposed 2.5 s, `COLOSSUS_WAKE_TICKS` 90 -> 150) and `colossus_4a_slam.gif`. PREVIEWS composited by Python on the ground painting
+(not the game renderer). Nothing wired, no game file changed. Plan and next steps: [[PLAN_colossus_step4]]. Waits for the owner's
+yes on the look and the appearing.
+
+## Step 3c built: the Briar Ring and the Song Flare, with their PixelFX effects (2026-11-28, Claude, committed 74d9d25f)
+
+**Owner's playtest of the whole step 3 fight (2026-11-28): "ITS GOOD NOW".** No tuning asked for. Next: step 4, the real body
+frames (the plan is put to the owner before anything starts).
+
+Owner: "Yes, wire them" (the 3c effects). Wired: the Briar Ring's wall (`fx_colossus_thorn`, the approved root thorns, about 50 round
+the safe circle 12 px outside it: rising as the briars stand, holding, sinking over their last 16 ticks); `fx_colossus_song_shard_1..11`
+(the thorn burst in the song's blue, one every 56 px on each Song Flare ring as it strikes); `fx_colossus_song_burst_1..23`
+(`arcane/mana-burst` in the song's blue: it gathers in the chest 12 ticks before the gold blow and blows out on it, parried or not).
+All by `import_pixelfx.py --install`, played by `colossus_view.gd` from the snapshot, depth-sorted. Atlas 2048x5448, contact
+sheets 24 pages (24 new). `smoke_colossus.gd` checks the wall (40+ thorns), the shards and the burst play, and no frame is missing.
+The sheet `presentation/review/colossus_3c/colossus_3c_attacks.png` is now all real captures.
+
+Owner: "Start 3c" (after "commit then tell me what next": the 3b effects are committed as 5ce0a05d and pushed; its full harness run
+passed). **Core** (`core/colossus.gd`, `core/tuning.gd`): **Briar Ring** (`COLOSSUS_BRIAR`): when a phase begins (60 % and 25 %; one blow
+that skips to 3 raises one), a red ring warning round the encounter's centre (512,410) whose inside (170 px) is safe; it warns 270 ticks
+(4.5 s; the farthest walk in from the clearing is 240 px, first set to 240 and lengthened when the test showed no margin), then stands
+600 ticks and hurts 8 every 48 ticks (just past the hurt window) outside. It is `Colossus.briar`, kept apart from the attack's warnings
+(it outlives attacks, breaks and drags; defeat and the boss's fall end it), drawn through `all_telegraphs()`. **Song Flare** (phase 3,
+row `song_flare`): three red rings round the body, 52-88, 112-148, 172-208 px, striking at 50, 68 and 86 ticks (x0.85), then a gold
+blow of radius 120 at 140 ticks (35 damage) that any parry turns into a posture break (`parry_posture` 100).
+**Presentation:** the Briar Ring's warning (its red fill outside the circle) has no marker; while the briars stand, the safe circle's
+edge stays drawn red and unlit (the warning alone vanished at its strike, which would have left a 10 s danger invisible). Strike
+sounds: flare `golem_beam`, briars `golem_stomp`.
+**Tests:** `test_colossus.gd` 28 (the flare joins every per-attack check, its rings each checked on their own beat; new: its gaps
+and the early parry that breaks it; the Briar Ring rising, hurting outside only, replaced at phase 3, gone after 10 s and with the
+boss; a flood of the whole clearing proving the walk in fits the warning). Core 609, 0 failed. `smoke_colossus.gd` raises a Briar Ring
+and plays a Song Flare through the real scene (OK). Two test mistakes of mine fixed on the first run.
+**Effect proposals** (`presentation/review/colossus_3c/colossus_3c_attacks.png`, `capture_3c.gd`, `tools/art/make_colossus_3c_sheet.py`;
+new PixelFX renders `song_shard` (thorns in the song's blue) and `song_burst` (`arcane/mana-burst` in the song's blue) by
+`import_pixelfx.py`): a wall of the approved root thorns round the safe circle; sparse song-blue shards on each real flare ring (dense
+ones, 26 px apart, hid the hero standing in a gap, so 56 px); the mana-burst at its chest for the gold blow. All three are wired now
+(the paragraph above).
+Full harness on the finished 3c (after the art rebuild): `python harness/checks/run_tests.py --worktree . --timeout 400`, exit 0,
+all 57 suites passed. Not checked by me: whether the fight is fun and the effects look right in play (the owner's playtest).
+
+## 3b effects: every PixelFX effect of the three new attacks is wired (2026-11-27/28, Claude, committed 5ce0a05d)
+
+Owner 2026-11-28: "Yes, wire it" (the reworked root-arm). `import_pixelfx.py --install` now also renders `nature/vine-whip` (pale
+root, the song's blue thorns) at 13 angles, every 15 degrees from -90 to 90, through the new `tools/art/pixelfx_render.mjs` (PixelFX's
+own renderer has no margin and cut the turned vine off; the helper only calls the checkout's fxlib), renders kept in
+`.godot/pixelfx_arm_renders/` (ignored, remade on demand), 15 PixelFX frames kept per angle (frame 15 is the lash), each cropped
+tight: `art/src/fx_colossus_arm_<0..12>_<1..15>` (195 sprites). `colossus_view.gd` grows it out of the floor 40 px along the Grab's
+lane during the warning, lashes on the blow's tick (parried or not), then slides back; a lane pointing left draws the mirrored right
+half (`ArenaAnimation.destination`), so it is never more than 7.5 degrees off the real lane. Atlas now 2048x5188 (limit 8192);
+contact sheets grew to 23 pages (21-23 new). Smoke checks every arm frame and that a forced Grab plays it.
+
+Owner 2026-11-28: "Option B" for the ring of shock. Wired: `fx_colossus_shard_1..11` (PixelFX `nature/thorns` in stone, from
+`stone_thorn` by `import_pixelfx.py --install`); `colossus_view.gd` sets 14 round the middle of the ring's real band (radius 56, the
+band 40..72) when the ring strikes. Smoke checks the shards play. Option A (frost-nova, flat) dropped. The full harness run started
+on 2026-11-27 died from `smoke_road_aspects` on: Windows could not start Godot any more (exit codes 0xC0000142 and 0xC000026B,
+the session shutting down while the work was stopped); every suite before it had passed. It was rerun after option B (result in
+the next lines).
+
+
+Owner: "Yes, do that". `tools/art/import_pixelfx.py --install` writes `art/src/fx_colossus_thorn_1..11` (burst, short hold, sink:
+the long hold looked like a lane still dangerous), `fx_colossus_stone_spin_1..18`, `fx_colossus_stone_land_1..21` (boulder cut at
+alpha 240 so its dust no longer becomes dark blobs); atlas, contact sheets and import done. `colossus_view.gd` plays them: thorns
+along every snare lane (depth-sorted items), the stone spinning on its arc with a growing floor shadow, the landing at the crater.
+`tests/smoke_colossus.gd` checks every effect frame and that a forced snare and boulder play them (OK). Proposals, not wired
+(`presentation/review/colossus_3b/colossus_3b_attacks.png`): ring of shock A (frost-nova stone shards at reach 72, flat) or B
+(14 stone shards round the real ring); root-arm reworked (pale root, blue thorns; still faint). The full harness was started
+before the last thorn/landing change; rerun it before committing. Not committed.
+
+## Step 3b built: phase 3 and three new attacks; their effects proposed with PixelFX (2026-11-27, Claude, committed 94d6abfb)
+
+Owner: "Start 3b now", then, seeing my first effect mock-ups made from existing sprites: "are you not using the pixel effects skill
+tha w install??". It is the PixelFX clone (`C:\Users\Admin\Desktop\Projects\pixelfx`, MIT, commit 5294518); its `skills/pixelfx/SKILL.md`
+is not registered as a Claude Code skill, so no session loads it by itself. The tools run (`tools/list.mjs`, `tools/render.mjs`,
+`tools/lib/fxlib.mjs`, `png.mjs`) and the effect code were read first: local files only, no network, no install; ffmpeg not present
+(no GIFs). Its "Publish it on Patch" section was ignored, as noted before.
+
+**Core:** `core/colossus.gd` + `core/tuning.gd`: three phases (`COLOSSUS_PHASE_HP_FRACTIONS` 0.6 and 0.25, cooldowns 40/24/20, a blow
+can skip straight to 3 with one roar); `root_snare` (red lane 240x28, phase 1+), `boulder_toss` (red circle r40 where he stood,
+phase 2+), `heartroot_grab` (gold lane 220x20, phase 2+, an early parry adds 60 posture); follow-up warnings that begin when the
+first strikes (`build_follow`: the snare's second lane aimed where he went, 30 ticks; the boulder's ring of shock 40..72 round the
+landing, 40 ticks, 12 damage). The second lane strikes inside the 45 ticks a wounded hero cannot be hurt, so it only catches a dodge.
+**Presentation:** strike sounds (snare `golem_stomp`, boulder `golem_slam`, grab `golem_sweep`), shake and dust for the boulder,
+dust at a ring's centre. No new visuals wired.
+**Tests:** `tests/core/test_colossus.gd` 25 (new: the grab's parry, the snare's second lane, the boulder and its ring, phase 3 and
+the skip; the way-out test now covers phases 1-3 and the follow-ups); `tests/smoke_colossus.gd` reaches phase 3 and sees a 3b
+attack. Three test mistakes of mine fixed on the first run (a follow-up counted as a repeat; stepping into the crater while the
+stone still landed; expecting a second hit through the hurt window). Full harness passed (Python, import, core 606, all smokes).
+**Effect proposals (PixelFX):** `tools/art/import_pixelfx.py` renders `nature/thorns` (count 1), `nature/boulder`,
+`nature/vine-whip` (angle 0.24, as a mossy root) and `impacts/heavy-landing` (no actor) with Totoy 36 ramps (no gold or red; the song's
+blue for the thorns' glints), snaps every frame to the palette with hard alpha (alpha >= 128), cuts the thorn's foot, the stone's
+spin and its landing, and keeps PixelFX's own sheets in `art/reference/pixelfx_colossus_v1/` (+ `sources.json`, about 300 small
+PNGs; trim before committing). `presentation/review/colossus_3b/capture_3b.gd` draws them on the real lanes (sheet
+`colossus_3b_attacks.png`, `tools/art/make_colossus_3b_sheet.py`). Seen: the thorns and the stone read well; the ring of shock is
+side-view and nearly gone after hard alpha; the root-arm is thin and dark at night; PixelFX's see-through dust becomes solid grey
+puffs. Nothing wired; the owner decides.
+
+## Step 3a built: the Colossus fights in Rootcrown; victory cutscene storyboarded (2026-11-27, Claude, committed 94d6abfb)
+
+Owner: "lets do the 3a but in victory after defateing the golem we should do a cut scene", then "i also like your proposal" (the
+seven recommended choices of [[PLAN_colossus_step3]]: 116 px body, a camera that frames it, the hero outlined behind it, the sweep
+stays gold, glowing night warnings, the climb closes during the fight, the story uses Rootcrown only after step 4). The session
+switched to Opus partway ("use opus on that task"); nothing was lost.
+
+**Core** (headless, deterministic):
+- `core/colossus.gd` (new): the road's Colossus, a `core/mob.gd` with its own rules: asleep and rising cannot be hurt; the arena's
+  armour, posture, counter and Edge rules (`receive_hit`, `posture_of`); parries; six attacks from `Tuning.COLOSSUS_ATTACKS` (gold
+  slam, sweep (gold), red shards, red stomp, gold combo of three, red charge that carries the body); attacks only a hero it can
+  be seen whole with (`sees`), never the same twice running, its own seeded picks; phase 2 at 60 % (roar, combo and charge join,
+  warnings x0.85); Reaper's Coil stuns it 45 ticks without a counter window; a solid body (`push_hero`).
+- `core/mob_field.gd`: makes, steps and hands hits to it; encounter `seal` circles (solid while the fight is on); `living()` and the
+  swing skip what cannot be hurt; views add `view_extra()` and `sealed`/`seal`. `core/mob.gd`: `is_targetable`, `view_extra`,
+  `on_hooked`, `on_released`, `coil_stun_ticks` (same behaviour as before for every other mob). `core/explore_skills.gd`: the chain
+  uses those hooks; the Stone Ward passes `ward_stored`. `core/explore_core.gd`: the seal joins the colliders (`_build_obstacles`,
+  `_sync_seals`; events `arena_sealed`, `arena_opened` in `core/game_event.gd`). `core/tuning.gd`: `MOBS.colossus`, `COLOSSUS_*`.
+- Rootcrown data: encounter `rootcrown` (the Colossus at 512,378; eight seal circles at y 680 across the climb) in
+  `data/scenes/rootcrown_layered_props.json` and `presentation/maps/rootcrown_layered.tscn` (regenerated `--reset`, bake round
+  trip identical); `tools/art/make_rootcrown_art.py`, `tools/godot/generate_map_scenes.py` and `bake_lib.gd` carry `seal`.
+
+**Art:** the stand-in `art/src/colossus_idle_right_1.txt` (144x120, anchor 72,118; the approved concept's golem cut and snapped by
+the new `tools/art/make_colossus_standin.py`, no generator, no credits); validate, build and preview run (atlas and contact
+sheets rebuilt; the sheets' `.import` files restored from HEAD; two were locked once and restored on a retry).
+
+**Presentation:** `presentation/explore/colossus_view.gd` (new): the still moved per state (asleep half sunk and dim, rising out of
+the ground, bob, windup lift, strike drop, broken sag, stun and roar shake, sinking when it falls, white on a hit), the fight camera
+(`fight_view`; it eases in and out only when the framing switches, so there is no lag behind a dash elsewhere), the hero's outline
+behind it, its warnings' edges drawn unlit 2 px, its chest light, the arena's strike sounds, shake and dust. Hooked into
+`explore_scene.gd` (drawables, `_draw_item`, warnings, camera, lights: when the 48 entries are full the props' lights out of view give
+way, hit sparks on its side, `POSTURE_BROKEN` shake, toast "THE GUARDIAN FALLS", debug key Y clears its win so it can be fought
+again), `explore_hud.gd` (the arena's `boss_panel.tscn`, unedited, parked top right), `village_audio.gd` (rise `golem_stomp`, fall
+`golem_slam`, break `posture_break`). `presentation/arena/telegraph_view.gd`: markers clamp to the scene's size, not the arena's.
+
+**Tests:** `tests/core/test_colossus.gd` (21: waking, invulnerable rising, the seal and its reset on defeat, the solid body, armour,
+counters and Edge, posture per hit kind, a real swing, every attack hurts once and only after its warning, gold parried and red not,
+the early parry, the combo, the charge's run, a way out of every warning in both phases, sight, phase 2, no repeats, Reaper's Coil,
+Stone Ward, the fall and CONTINUE, determinism); `tests/smoke_colossus.gd` (the real scene from sleep to the fall and Y's replay);
+`tests/core/test_rootcrown.gd` now expects one encounter. Four of my own test mistakes were fixed on the first run (a loadout needs
+three Aspects; a cooldown the helper had held; the stun counts the release tick; "a way out" must allow stopping short).
+
+**Pictures:** `presentation/review/colossus_3a/` (`capture_3a.gd`, sheets by `tools/art/make_colossus_3a_sheets.py`):
+`colossus_3a_fight.png` (real captures) and `colossus_3a_victory_storyboard.png` (4 beats; 2 and 3 mock-ups). The cutscene is
+proposed in [[PLAN_colossus_step3]] ("Victory cutscene"), not built.
+
+Seen in the captures, for the owner: right after it wakes the hero is 170 px below it, too far for one screen, so its head is cut
+until he comes within 75 px of its feet (it only attacks from there); every hit flashes the whole body white for 4 ticks (the mobs'
+rule), a lot of white on a body this big; the boss panel's name is red (the arena's panel as it is).
+
+Checks: `python harness/checks/run_tests.py --worktree . --timeout 400` passed (Python tests, Godot import, core tests 602 with 0
+failed, all 54 headless smokes including smoke_colossus). Not verified: the feel, the difficulty and the numbers (only play shows
+them), the sounds by ear. Committed with 3b (94d6abfb). Owner afterwards: "we will do the story board cut scene last", then "Start 3b now".
+
+## Rootcrown playtest passed; step 3 plan and mock-ups for the owner (2026-11-27, Claude, nothing built into the game)
+
+Owner played the updated Rootcrown (debug key Y): "its good for now, wahts our next step". No problem was reported. The playtest
+console held no error during play; when the game closed it printed a leftover-texture message
+(`~CompressedTexture2D ... RenderingServer ... is null`, one small texture leaked). It appears at exit only; not investigated or
+fixed.
+
+Step 3 (the redesigned Colossus in the road engine) is **planned, waiting for the owner**: [[PLAN_colossus_step3]] (seven
+decisions, the numbers, what is built in 3a/3b/3c). New files, all review material:
+- `docs/previews/colossus_step3/` (6 labelled sheets, `shots.json`, `mock/` stand-in boss at 102/116/130 px cut from the approved
+  concept `art/reference/rootcrown_v1/colossus_concept_1.png`; no image generator used, no credits);
+- `tools/art/make_colossus_step3_preview.py` (stand-in, shot list with the proposed numbers, escape check, sheets);
+- `presentation/review/colossus_step3/capture_mockup.gd` and `mockup_scene.gd` (the real Rootcrown scene with the stand-in, a mock
+  chest light, the game's warning code, the proposed camera and outline).
+
+Found while planning (not fixed yet): `telegraph_view.gd` clamps warning markers to the arena's 800x480, wrong on the 1024x720
+Rootcrown; Rootcrown uses 38 of 48 light entries and later lights drop without a warning; the sweep is gold in the game (the
+owner asked on 2026-10-16) while [[GAME_DESIGN]] and the [[FINAL_SCENE_chapter1]] table say red; the combo has two blows, the
+plan table three. A first Song Flare draft left only a 2 px safe strip between rings; fixed to 12 px before showing it.
+
+Capture gotchas met: `set_physics_process(false)` must come after the node is ready (ready turns it on again); a texture made in
+a draw call must be kept in a variable; `draw` signal handlers run before a script's `_draw`, so the mock overrides `_draw`.
+
+Checks: headless import clean, Python tests 55 OK, `validate_art.py` OK. The full harness was not run (no game code, scene or
+art source changed). Not verified: feel, difficulty, the HUD over the fight view. Not committed.
+
+## PixelFX cloned for later effects work (2026-11-26, Claude, nothing used yet)
+
+The owner cloned `patch-gg/pixelfx` (MIT, commit 5294518) to `C:\Users\Admin\Desktop\Projects\pixelfx`, outside this repo, after
+Claude read it on GitHub: 244 code-made pixel effects, Node only, no install scripts, ffmpeg optional (not installed). Plan for
+step 5 (the boss effects): render chosen effects with Totoy 36 ramps (`--opts '{"palette":[...]}'`, `--sheet`), then an importer
+snaps them to the palette with hard alpha into `art/src` frames; its glow layer and translucent smoke are dropped (the game's own
+lights do glow). Read each file before running it. Ignore the skill's "Publish it on Patch" section (an advertisement, it installs
+a CLI with curl | sh). Show the owner every effect before wiring.
+
+## Claude works alone: Codex notes, router and config removed (2026-11-26, Claude, committed on the owner's "Yes, commit")
+
+Owner: "remove all docu and other thing related to other ai like codex since i run out of subscription you will do this project alone". From now on Claude builds every folder (`core/`, `presentation/`, `art/`, `tools/`, `harness/`, tests, docs) and reviews its own diffs; the owner designs, approves art from pictures, playtests and merges. Older STATUS entries ("while Codex is out", "Codex task", cross-reviews) are history and were not rewritten. Every deleted file is in git history before this change, e.g. `git show c63b6596:docs/CODEX_TASK_warden_mob.md`.
+
+Deleted (Codex-only):
+- 20 notes in `docs/`: `CODEX_NEXT_SESSION.md`, `CODEX_NEXT_SESSION_warden.md` (it had uncommitted Codex edits; its facts are in [[WARDEN_INTEGRATION]]), `CODEX_BATCH_2026-10-27.md`, `CODEX_HANDOFF_root_hollow_props.md`, the 14 `CODEX_TASK_*.md`, `CROSS_REVIEW_hollow_trial.md`, `CROSS_REVIEW_thornback_v3.md`; and `ROUTING.md` (the two-agent routing plan).
+- `presentation/PROP_COLLISION_HANDOFF.md` (an old Codex-to-Claude request; solid props exist since).
+- `.codex/hooks.json` (Codex's graphify hook).
+- The harness dispatch: `harness/router.py`, `harness/lib/` (engine, runner, review, labels, tiers, ownership, tasks, logbook, gitutil, checkrun, config), `harness/config.json` (agents, models, label rules, folder ownership), `harness/prompts/` (builder and reviewer prompts), `harness/tasks/`, `harness/logs/`, `harness/checks/check_ownership.py`; their tests `tests/harness_tests/test_engine.py`, `test_routing.py`, `stub_agent.py`.
+- `AGENTS.md`: folded into `CLAUDE.md`; nothing read it except comments, now pointing at `CLAUDE.md`.
+
+Rewritten:
+- `CLAUDE.md`: the one rule file. Same project rules and section numbers as `AGENTS.md` (fixed decisions, the core/presentation boundary, art pipeline, Godot commands, working rules), without the roles table, folder ownership, cross-review and "describe it for the other agent"; adds the owner's standing rules (commit on the owner's word, own hunks only, no Co-Authored-By, push after commit, picture first) and the full test run; one graphify section.
+- `CLAUDE.md`, after the owner asked whether all the rules moved over: a new section 8, "Presentation, maps, art and audio", with the conventions the presentation and art side worked by, gathered from the deleted Codex notes and checked against the code: layered maps (ground-only floors, walkable guides, what registering a scene touches, the 48-light cap, `mixed_lights`), props (the files a type needs, padding above the base only, state pairs from the snapshot, y-sort, scale, reuse), presentation (draw only what the core says, the animation tables, missing-frame fallbacks, dialogue text from data, the owner's editor edits win, effects that read at night and follow real range), audio (sources.json and README with honest credits, warnings stay loudest), tests and pictures (throwaway save, FAIL and exit 1 rather than `assert()`, real-renderer captures, labelled fixtures, image-generator provenance). Section 1 now carries the review checklist the removed router gave its reviewer (core, presentation, art, tests). The art-pipeline skill's Python test count is now 55.
+- `docs/HARNESS.md`: what is left (`harness/checks/`), which checks fit which change, a short history of the removed router. `harness/README.md` likewise.
+- `harness/checks/_common.py`: the Godot path is a constant (`HARNESS_GODOT` still overrides it) instead of `harness/config.json`. New `tests/harness_tests/test_checks.py` (5 tests: time limit, Godot path, no dispatch code left).
+- `docs/WARDEN_INTEGRATION.md`: now the one Warden note: look rules, the core interface presentation reads (mob view `guarded`/`attack`/`attack_id`, the `guarded` hit flag, attack shapes and timings, the chain; checked against `core/mob_field.gd` and `core/tuning.gd`), frames, effects, sound rules, and how the art got here.
+- `docs/GODOT_EDITABLE_PLAN.md`: decision 4 is now "Claude does all of it"; the phase 1 renderer wiring steps (instancing prop scenes, flip, pixel exactness, state pairs, the props gallery) moved in from the deleted task note, still to do.
+- `docs/INDEX.md` (its uncommitted Codex lines folded in), `docs/HANDOFF.md` (START HERE says Claude is solo; the Codex blocks and the work-split rule replaced).
+- Codex wording only: `docs/architecture.md` (line 3's change rule, "Presentation to do (Codex)", "while Codex is out", three factual lines about the forest and glade art; its other uncommitted edits untouched), `PROJECT_BRIEF.md` (a "historical" banner only; its other uncommitted edits untouched), `docs/PLAN_hollow_trial.md`, `docs/PROGRESSION_PLAN.md`, `docs/LAYERED_VILLAGE_FOREST.md`, `docs/CHAPTER1_PLAN.md`, `docs/CLAUDE_TASK_explore_hud_values.md`, comments in five tools and four tests (one test renamed: `test_the_room_uses_the_registered_props`), `.claude/skills/totoy-art-pipeline`, `.gitignore`, `.graphifyignore`.
+- Memory notes: "Codex limit cover" replaced by "Claude works alone"; the stale layered-pilot note removed; the handoff, editable-migration, chapter-steps, style and never-swap notes updated.
+
+Kept as history (not rewritten): older STATUS entries, `presentation/review/*` and `art/reference/*` review notes (some link to deleted notes), `docs/decisions/` (0001 still names `AGENTS.md` section 5, now `CLAUDE.md` section 5), the owner's `docs/GAME_DESIGN.md` (mentions `AGENTS.md` in its plan), `docs/previews/character_menu_README.md`, and the three `docs/CLAUDE_TASK_*.md` notes for done work. The branch keeps its name `agent/codex/progression`.
+
+Small open items found in the deleted notes (not verified further):
+- The road HUD shows no Edge or Aspect timers: the road snapshot does not expose them yet ([[CLAUDE_TASK_explore_hud_values]], open).
+- A number cut behind the level badge in the Hollow Trial's chest capture (left for "the HUD pass").
+- The debug gate toggle (G) may save twice (an old review note; not checked).
+
+Checks: `python harness/checks/run_tests.py --worktree . --timeout 400` passed (Python 55 tests: 94 before, minus the 44 router tests, plus the 5 new ones; Godot import; the core tests; all 53 headless smokes). Obsidian vault: every [[link]] in `docs/` resolves (one old STATUS link to the deleted Warden note now names the file and points to [[WARDEN_INTEGRATION]]; `docs/.obsidian/` untouched). `python -m graphify update .`: 3024 nodes, 7197 edges. Not checked: the game in a window (nothing in the game changed).
+
+## Rootcrown v2 built into the game (2026-11-26, Claude, debug key Y)
+
+Owner: "Yes, build it" (tower kept as approved, shown whole by a camera pan in the story moments). `rootcrown_layered` is now
+v2 (the first build stays in git history, d002faac). `python tools/art/make_rootcrown_art.py` (rewritten for v2) installs:
+- the floor `presentation/forest/rootcrown_layered_ground.png` (1024x720) = the approved `docs/previews/rootcrown_v2/floor.png`,
+  checked in Totoy 36 without gold/red (22 colours);
+- the tower as the state pair `rootcrown_tower_dark`/`_lit` (art/src 128x152, defs 123x152 with the padding trimmed in
+  `presentation/common/prop_art.json`, anchor 63,152, four colliders on the stone drum only: roots, shed stones and ferns are
+  walkable), each state its own moonlight cast shadow `fx_shadow_rootcrown_tower_{dark,lit}_1` (+ `_flipped_1`, both cast by the
+  unlit silhouette) and contact shadow in prop_art.json and `art/reference/shadow_layers/manifest.json`; light sockets moved
+  onto the new art in `presentation/common/local_lights.json` (lit: the flame, pixel 61.5,30.5; dark: the runes, 59.5,90);
+- removes the 12 first-build props (`rootcrown_stone_*`, `_lantern_*`, `_rubble_*`, `_roots_*`, `_briars_*`: art/src,
+  art/build/sprites, presentation/props);
+- writes `data/scenes/rootcrown_layered_props.json`: 100 placements (the beacon plus 99 existing forest props, as in the approved
+  pictures), the walkable outline traced from the floor's own earth (68 points: the clearing, the tower's forecourt and grass
+  mound, the climb; 8 px kept round the fight floor), entry `glade_side` (512,698), exit `to_glade` on the bottom edge
+  (x 476..562) to the glade's `rootcrown_side`, checkpoint `rootcrown_layered_stair` (512,656), the beacon at (512,204) on
+  `flag:cleared_rootcrown`.
+Then: validate/build/preview art, `generate_prop_scenes.py` (the two tower scenes deleted first so they are written fresh; the
+22 `hollow_trial_*` scenes it reformats restored from git), `generate_map_scenes.py --only rootcrown_layered --reset`, Godot
+import, `bake_maps.gd` and `bake_props.gd` (round trip identical). Also: firefly regions for the new layout
+(`presentation/common/ambient_regions.json`), the actors' ambient matched to Root Hollow's (`explore_scene.gd` AMBIENT).
+Tests: `tests/core/test_rootcrown.gd` (1024x720, boss start 512,378, the 624x344 fight floor open with and without the flag);
+the two shadow-catalogue tests (`tests/test_separate_shadow_layers.py`, `tests/test_village_sprite_import.py`) now include
+`prop_defs_rootcrown.json`, as they did Root Hollow's. Capture script: `presentation/review/rootcrown_v2/capture_rootcrown.gd`. Full harness passed (Python 94 tests, Godot import, 581 core
+tests, 53 smokes).
+
+Owner's first play of v2 (2026-11-26): "can you place this lamp more on the grass, also our dirt ground looks empty", then "move
+the lamp more down". Owner: "yes put it in and remove the post light". In the game now (`make_rootcrown_art.py`, map scene regenerated, bake
+round trip identical): the two stone lanterns (`forest_pedestal`) moved off the climb's dirt onto the grass beside the
+lamp posts at its foot (PATH_X-100, 690 and PATH_X+108, 692), and 62 small grass islands stitched into the earth
+(`grass_islands` in `make_rootcrown_v2_preview.py`: 12..30 px across, a few up to 48 near the edge, more towards the edge; flat
+walkable ground; the walkable outline ignores them). Functional fix from the console of that play: the scene dropped 5 of its
+21 light sockets ("Environment light budget: dropped 5 fixture(s), limit 32 entries"). The light limit is now 48 entries
+(`EnvironmentLight.MAX_LIGHTS` and the arrays and loop in `presentation/common/overhead_light.gdshader`); every other scene uses at
+most 18, and the same slots carry the fight's moving lights, so the boss step must keep an eye on the budget. Smokes for scenes
+and lights passed with no budget warning. The two lamp posts (`forest_lantern_post`) at the foot of the climb are removed (read
+as "the post light" = the posts; 98 placements, 19 light sockets). In-game captures with the night light:
+`presentation/review/rootcrown_v2/rootcrown_*.png` (climb, tower_front, tower_side, fight_middle, west_edge, east_edge, map_dark,
+map_lit, tower_lit), no light warning in the console. (The "TASK COMPLETE +0 EXP" line in them comes from the capture setting the
+debug flags directly, not from play.) Not committed.
+
+## Rootcrown v2: the beacon tower pictures (2026-11-25, Claude, nothing wired)
+
+Owner: "Yes, do tower picture". Two Higgsfield pictures (nano_banana_2_1, 3 credits, 16.5 left), the only reference a sheet of
+existing forest props (`art/reference/rootcrown_v2/tower_refs.png`): the tower dark (`tower_dark_raw.png`) and the same picture
+edited with the beacon burning (`tower_lit_raw.png`). `python tools/art/make_rootcrown_tower.py` cuts both from one box at one
+scale (123x152, a state pair that lines up pixel for pixel), snapped to Totoy 36 without gold/red: `tower_dark.png`, `tower_lit.png`,
+anchor in `tower_cut.json`, review `tower_review_3x.png` (beside the standing stones, the root-wall tree and the stone lantern).
+`tools/art/make_rootcrown_v2_preview.py` now draws the tower in the v2 map (placeholder only if the cut-outs are missing) and adds
+`docs/previews/rootcrown_v2/rootcrown_v2_tower_end.png` (one screen before and after the fight). Provenance and prompts:
+`art/reference/rootcrown_v2/sources.json`. Not committed.
+
+Owner on the tower end: "this looks off". Fixed in the preview: the Hollow Trial slab ring under the tower is gone (two slabs
+stuck out at its sides like dark mats, three lay loose in front) and the map grew 48 px at the top (now 1024x720, the tower's feet at
+(512,204) on a dirt forecourt) so the trees behind it show their crowns instead of trunk bottoms cut by the map edge. Before/after:
+`docs/previews/rootcrown_v2/rootcrown_v2_tower_end_fix.png`. Found while checking: the game camera centres on the hero and stops
+only at the map edge (`explore_scene._update_camera`), so a 152 px tower at the top edge is cut in every view a player can get and
+off screen during the fight; `rootcrown_v2_tower_end.png` now shows those real views (hero beside it, in front, at the fight floor).
+The same holds for a 130 px Colossus seen from the south (step 3). Open for the owner: keep the tower at the top and show it whole in
+the story moments with a camera pan, or a shorter tower. Waiting on the owner before the map is built.
+
+Owner next (2026-11-26): "the ground look plain on the tower part it has no depth, and details also other props on the side like
+the stone and bush looks off it look like it just got put in there". Fixed in the preview, with existing art and the game's own
+shadow rules only:
+- the game's prop shadows are now drawn in every picture (the plain previews had none): each prop's moonlight cast shadow
+  (`fx_shadow_*`, alpha 0.30) and contact shadow rows from `presentation/common/prop_art.json`, the actor ellipse for props without
+  that data, as `presentation/common/props_layer.gd` draws them; the tower's own pair made by `make_rootcrown_tower.py` with the
+  shadow makers of `tools/art/make_village_walls.py` (`tower_cast*.png`, rows in `tower_cut.json`). The Stag Glade, Root Hollow
+  and the Hollow Trial get the same shadows in the comparison picture.
+- depth in the ground: `tools/art/quilt_ground.py` takes an optional brightness wish (`shade`) and picks patches by their mean
+  brightness too (the sources' grass runs from deep shade to sunlit; their dirt is flat). The map wishes light grass at the
+  clearing's edge, darker deeper under the trees, darkest behind the tower and at the map's rim (`shade_map`).
+- the tower grows out of a grass mound that frays onto the dirt, with roots running on into the ground, shed stones
+  (`glade_rocks_small`, `forest_rocks`), ferns and mushrooms at its foot (placed from the tower, 99 props now).
+- the stones, rocks, briars, flowers and loose roots at the clearing's edge each stand in a seat of grass (`SEATED`), with fern
+  and bush tufts at their feet.
+Pictures: `rootcrown_v2_tower_depth.png` (the flagged view, before and now), `rootcrown_v2_tower_end.png` (the real camera views),
+`rootcrown_v2_compare.png`. The night light, glow, mist and vignette are still not in the pictures (only an in-game capture shows
+them). Not committed.
+
+**Owner approved the look (2026-11-26): "Yes, looks right".** Next: build v2 into the game in place of the first build
+(`rootcrown_layered`, debug key Y), on the owner's go-ahead, then in-game captures with the night light before the playtest.
+Still open: the tower stays 152 px tall at the top edge and is shown whole in the story moments by a camera pan (proposed), or
+a shorter tower.
+
+## Rootcrown v2: pictures for the owner (2026-11-09, Claude, nothing wired)
+
+Owner: "We're redoing the Rootcrown map ... show me pictures before building anything." Three pictures in
+`docs/previews/rootcrown_v2/` (made by `python tools/art/make_rootcrown_v2_preview.py`, about 20 s): `rootcrown_v2_compare.png`
+(one 384x216 screen each of the Stag Glade, Root Hollow, the Hollow Trial and three spots of the new map, plain art for all),
+`rootcrown_v2_map_2x.png` (the whole map) and `rootcrown_v2_size.png` (the sizes). Built only from the existing scenes' art:
+the floor is stitched from the Root Hollow, Woodland Approach and Hollow Trial floor pixels by the new
+`tools/art/quilt_ground.py` (texture by numbers: a dirt/grass label map, patches chosen by label and overlap, min-cut seams;
+every pixel is copied, so the palette, grass, dirt and fringe are theirs); the slab ring under the tower is the trial's
+`hollow_trial_altar_base`; all 81 props are existing forest props. Only the beacon tower is new art (a marked placeholder in the
+pictures; its prompt waits on the owner). Size: map 1024x672 (first build 640x360), walkable clearing about 331k square px (old
+arena 744x424 = 315k with pillars, first build about 69k), an open fight floor of 624x344 with no props in it (checked by the
+script). The Colossus is drawn at about 130 px with a body radius of 46; the red reaches in the size picture assume the old reaches
+x1.5 (step 3 sets them). No stone stair (no existing art for one): the climb is a path between two dark stone lanterns
+(`forest_pedestal`, which could light with the beacon). The numbers and placements are in `docs/previews/rootcrown_v2/layout.json`.
+Waiting on the owner's yes before anything is wired. Not committed.
+
+## Rootcrown playtest: look and size rejected (2026-11-09, Claude)
+
+Owner, after playing it with key Y: "i dont like the looks since it doesnt match our other scene and the stage is too small", then
+asked for the notes to be written so the work can move to a new session. So step 2 of [[FINAL_SCENE_chapter1]] is open again: the
+map needs a bigger stage and art that matches the other forest scenes. Mistakes: the floor and props were cut from a new Higgsfield
+painting instead of being built from the existing scenes' art, and the open floor (264x120 inside a 456x192 plateau) is smaller than
+the plan's own "about 300x180", far smaller than the old arena (800x480, 744x424 walkable) and barely a screen (the view is 384x216);
+it was never checked against what a 3x Colossus needs. The in-game captures were not taken (the owner played it first). What stays
+usable: the scene's registration and wiring, debug key Y, the glade entry `rootcrown_side`, the beacon state pair on `cleared_rootcrown`,
+the tower's light sockets, the tests (their numbers change with the new layout) and `tools/art/make_rootcrown_art.py` (new inputs).
+The redo proposal for the next session is in [[FINAL_SCENE_chapter1]] ("Redo after the playtest"); pictures first. Full harness
+passed before the playtest (Python, import, core, 53 smokes). The Rootcrown work, first build included, is committed (owner: "Yes, commit"), with the art contact sheets regenerated (`preview_art.py`; it deletes the pages' `.import` files, restored from HEAD) and a clean Godot import.
+
+## Rootcrown built as a scene (2026-11-09, Claude)
+
+Owner: "Approve, build it" (the map pieces). The chapter's final map is in the game as `rootcrown_layered` (ROOTCROWN, 640x360),
+reached only by debug key **Y** for now: the glade's root arch still leads to the old arena until the redesigned Colossus lives here,
+so the story never reaches a map without its fight. `tools/art/make_rootcrown_art.py` converts the approved floor and props sheet
+(floor `presentation/forest/rootcrown_layered_ground.png`; 14 props `art/src/rootcrown_*.txt` in `data/props/prop_defs_rootcrown.json`,
+prop scenes `presentation/props/rootcrown_*.tscn`; the tower's dark and lit states share one canvas). Scene data
+`data/scenes/rootcrown_layered_props.json` and its editable map `presentation/maps/rootcrown_layered.tscn` (round trip identical):
+clockwise outline (plateau oval plus stair corridor), entry `glade_side` at the top of the stair, checkpoint `rootcrown_layered_stair`
+on the landing, the stair's bottom edge exits to the glade's new entry `rootcrown_side` (516,36) under the arch, a 264x120 open fight
+floor, the beacon prop dark until the story flag `cleared_rootcrown`, then lit (same place and body). Registered in `core/scene_defs.gd`
+and `core/prop_scene.gd` (and the prop-scene generator, baker and Python test lists); night light at the Root Hollow strength with
+per-light colours, light sockets for the tower (faint blue dark, big blue-white lit), fireflies, a look copied from Root Hollow, forest
+ambience. 14 existing prop scenes got their light sockets regenerated (stale since the lighting commit). Tests: `tests/core/test_rootcrown.gd`
+(5), the route and layered-progress tests extended; the full harness passed (Python tests, Godot import, core tests, 53 smokes). Capture script `presentation/review/rootcrown_v1/capture_rootcrown.gd`. Details:
+[[FINAL_SCENE_chapter1]] ("The map as built"). Committed with the playtest notes.
+
+## Rootcrown map pieces (2026-11-09, Claude, for the owner's approval)
+
+Owner approved both concepts ("Approve both"). Made from the approved Rootcrown concept with Higgsfield (8 credits so far, 19.5 left):
+`art/reference/rootcrown_v1/ground_raw.png` (the concept with every tall object removed: the plateau, the cliff edge, the stair, the
+tower's flagstone platform) and `props_raw.png` (the tower dark and lit, 3 standing stones, 2 stone lanterns, 2 rubble piles, 3 root
+clusters, 2 briar clumps on magenta). Review composite: `map_preview_2x.png` (floor at 640x360 in the palette, props cut with
+`tools/art/extract_props.py` at 0.3 scale after a 1.35x brightness lift so the dark bricks survive the palette, Totoy for scale; no
+night lighting). Draft layout `docs/previews/rootcrown_v1/layout.json` (its outline polygon still needs redoing). Not in the game.
+
+## Final scene concept pictures (2026-11-04, Claude, for the owner's approval)
+
+Owner: "Yes, generate them" (build step 1 of [[FINAL_SCENE_chapter1]]). Two pictures with Higgsfield nano_banana_2_1 (3 credits,
+24.5 left), references from the game's own art: `art/reference/rootcrown_v1/colossus_concept_1.png` (the redesigned Colossus: the old
+golem's square stone face and mossy head kept, a cracked chest with the blue song, blue cracks, root legs, boulder fists, Totoy at
+about a third of its height) and `rootcrown_concept_1.png` (the hilltop: a ruined beacon tower crowned by roots, blue light in its
+cracks, the stair between two stone lanterns, standing stones, roots and briars round an open floor). Provenance:
+`art/reference/rootcrown_v1/sources.json`. Not imported; waiting on the owner's yes before the map and the pose sheets.
+
+## Final scene plan v2: the owner's decisions (2026-11-03, Claude, plan only)
+
+Owner: "lets go with the mossbound collosal we will just improve the design make it bigger, improve the effects, add more attacks
+we will also make the new scene or map taht match our story", "the guardian is destryoed", the old arena "keep it for now", the
+scene name and the second memory left to Claude. [[FINAL_SCENE_chapter1]] v2: the Colossus at about 3x (144 px frames, a 46 px
+body), 3 phases, 11 attacks (the 6 kept plus Root Snare, Boulder Toss, Heartroot Grab, Briar Ring, Song Flare), fighting in the road
+engine; the new map ROOTCROWN (the beacon hill whose roots crown the beacon); the death beat and a Stone Ward fragment; a proposed
+second memory; a build order that starts with concept pictures; two picture prompts. Nothing built; not committed.
+
+## Story drafts: the road to the Stag Glade and the final scene (2026-11-03, Claude, proposals only)
+
+Owner: "why the story is only to the village then on other scene its all fighting", "write a proposal upto stag glade", then
+"we will create the finals scene with a boss matching our story we will not use the arena that we have make a draft or plan on
+this first then after we will fix the story line and nariation". Nothing is built.
+
+- [[STORY_ROAD_chapter1]]: "follow the blue light" from Lanternfen to the Stag Glade: Totoy's own camp and note (Woodland Approach),
+  a memory flash at the lanterns (Forest Route), a Waykeeper shrine that reads the key (Root Hollow), the trial's meaning, the
+  Stag holding the forest beacon's song and Edda's binding (Stag Glade); draft lines, objectives, a build list, six questions.
+- [[FINAL_SCENE_chapter1]]: a new final scene (Beacon Hill, name open) replacing the old arena: the Colossus as the guardian that holds
+  the beacon's song and must let go; beats from the climb to the credits; options A (the Colossus moved into the road's fight engine,
+  recommended: same HUD and menu, stat points count), B (a new boss), C (the Colossus in the old arena mode on a new map).
+- **Order the owner set:** the final-scene plan first (waiting on A/B/C and four more questions), then the road story and narration.
+
+## TAB menu redesign: HERO, GEAR, QUESTS (2026-11-03, Claude, done while Codex is out)
+
+Owner: "fix the tab menu improve the layout, and design, make it consistent in layout and design, make sure every function is usefull and needed". Audit and mockups first (`presentation/review/menu_redesign/`: `0_menu_now.png` is the old menu; `build_mockup.gd` made the pictures), then the owner's changes ("make the waepon slot like the aspect slot only 1 slot then weapon name then information ... scroll down to find more", "make the item 2 slot but the other 1 is empty") and "Yes, build it". Full description: [[TAB_MENU]].
+
+- **Three tabs, one layout:** content on the left, a detail card on the right that always describes the selection, one selection mark, Cinzel titles, Pixelify text, a footer of only the keys that work now. HERO (level, EXP, points, the three stats with "+", Respec; the card shows what the points give now and what one more adds), GEAR (one weapon socket with its numbers, sockets Z X C, item slots 1 and 2; ENTER opens a scrolling weapon or Aspect list inside the card), QUESTS (the chapter's done tasks and the current one; the card shows its reward and why the road is closed).
+- **Removed:** the ASPECTS tab, Aspect tiles in ITEMS, 8 empty slots, the second description box, the floating picker, the boss fight's separate STATUS layout, unused description entries. Bugs fixed: the katana shown "IN YOUR HANDS" before Tovan gives it, "COOLDOWN 0 S", the boss fight's QUESTS pointing at the road, the fight HUD strip showing through the menu (`hud.gd` `menu_open` now hides it).
+- **Files:** `presentation/arena/character_menu.gd` rewritten (1186 -> about 1040 lines); new editable scenes `presentation/ui/menu_hero.tscn`, `menu_gear.tscn`, `menu_card.tscn` with scripts, `menu_icons.gd`; `menu_shell` and `menu_quests` rebuilt; the old `menu_status`, `menu_aspects`, `menu_items`, `menu_arena_status`, `menu_description`, `menu_picker` deleted. The scenes were made once by `tools/godot/build_menu_scenes.gd` (running it again overwrites editor edits). `explore_scene.gd` and `arena.gd` no longer pass `colors` to the menu.
+- **Tests:** `tests/smoke_character_menu.gd` rewritten for the new menu, `tests/smoke_progression.gd` (Edda's lesson opens on socket Z, owned-only list, herb count, finished quest list), `tests/capture_ui_kit.gd` and `tests/capture_ward_echo_sprint_game.gd` moved to the new API. Full harness: everything passed except two smokes that today's earlier village and lighting commits had broken, `smoke_layered_scenes` (34 -> 33 props without the gate, 5 -> 6 lit fixtures with the stone, no walk round the gate) and `smoke_marked_lamps` (the stones now share the village stone's glow); both updated and passing. After one last change (`explore_scene.gd` hands the menu the current quest step before it opens) the road smokes were re-run: progression, explore scenes, village tutorial, layered scenes all pass.
+- **Pictures:** `presentation/review/menu_redesign/ingame_*.png` (`capture_ingame.gd` there; window only).
+- **Open (owner's call):** both pixel fonts draw B like G ("TAB" reads "TAG"); the menu uses Cinzel for key names. The boss fight ignores stat points (`GameCore` applies only the weapon and Aspects); HERO says so there. Item slot 2 is shown empty while the core keeps it locked.
+
+## Village lighting: stronger glow, lamp shadows, one stone look everywhere (2026-11-03, Claude, done while Codex is out)
+
+Owner: "can we make the glow of the lamp and stone like this [a reference with a big warm lamp pool and a bright blue stone] also when we walk it cast a dynamic shadow?", then "make the shadow more natural it move too fast when i change direction ... when i move to the center of the light it should be smaller", "make all lamps and stone glow like that in all scene", "we cant see the runes", "why the glow is clump not spread", "its too bright" (the glade) and "make all glowing stone like in the village". Pictures first: presentation/review/village_mock/glow_*.png.
+
+- **Lamp shadow:** `_lamp_shadow` in presentation/explore/explore_scene.gd throws a second shadow of each character from the nearest lamp or glow stone: away from the light, nothing right under it (smoothstep 2..38 px), fading to nothing at 2.2x the halo radius (the shadow pass cannot fade, so the length does), and the vector is eased per character (`LAMP_SHADOW_EASE` 0.12 a frame, `_lamp_shadows`, cleared in `enter_scene`). It runs in every exploration scene that has lights. `EnvironmentLight.actor_transform` got an optional projection argument; the shader got `lamp_shadow_alpha` (0.85, `EnvironmentLight.LAMP_SHADOW_ALPHA`) because the actor shadow pass only accepts fixed alphas.
+- **Glow:** lamps, lanterns and the forge got larger halos and pools (about x1.8 halo, x2.4 pool). All stones, pedestals, shrines and lit altars now share the village stone's values: halo 100 / 1.25, pool 150 / 1.9, blue 0.36/0.64/1.0 with core 0.78/0.9/1.0. First tries (halo 35-78 with energy 1.35-2.4) washed the stone out so the rune vanished, and glowed as one hot spot; the wide soft halo fixed both.
+- **Glade blow-out:** five overlapping stone pools were far too bright. The mixed-light sum in presentation/common/overhead_light.gdshader is now eased (`1.8 * (1 - exp(-sum / 1.8))`), a single light looks as before; the glade uses per-light colours (`glade_layered` in the `mixed_lights` list of environment_light.gd).
+- **Tests:** core 576 and Python 94 passed. NOT run: the full smoke harness. NOT looked at: the forest, Root Hollow and trial room after the shared stone values, the eased turning while walking (stills only), fights with the lamp shadows on.
+- **Mistakes:** the first lamp shadow was nearly invisible on the dark ground, and my first stone values blew the glade out; both found by captures.
+
 ## Village scene cleanup: no auto-walk, no knock, blue stone glow (2026-11-03, Claude, done while Codex is out)
 
 Owner (first words): "I report visual errors, you fix functional bugs, and you show me a picture before changing how anything looks." Asked for: the rune gate moved up-left, walls and fences, a glowing stone, the knock on Edda's hut removed, "remove the hero auto walking when the game start in village". Of the old uncommitted village work the owner kept only the knock removal; then asked for generated wall/fence art (Higgsfield nano_banana_2_1, about 5 credits; sources in art/reference/village_wall_fence_v1/), saw it wired, disliked it ("just remove the wall and gate we dont use it anymore"), and left the objective text "Speak to Mira by the gate." as it is.
@@ -399,6 +892,14 @@ Codex's 22 props are in data/props/prop_defs_hollow_trial.json and placed in the
 
 The trial room exists in the core: hollow_trial_layered (512x352, dead end behind Root Hollow's upper-left exit, which now leads here instead of the village), core/trial.gd (E at the altar seals the entry, three warned waves of Mossling, Boar and Warden with up to four attackers, win sets cleared_hollow_trial and lights the altar, the chest pays once, falling resets the try), managed encounters in core/mob_field.gd, prop state trial:sealed, ExploreSnapshot.trial and trial_* events (docs/architecture.md "Trial rooms"). Stand-in props until Codex's art; no ground painting yet (pending in the tests). Chest reward is a 3-herb placeholder until the owner picks the Aspect. Tests: test_hollow_trial.gd (10), core 564 pass, Python and the map round trip pass, 50 of 54 smokes headless (3 need a window). Not play-tested; numbers are first guesses.
 
+## Warden 2.5x presentation integrated (2026-10-31, Codex)
+
+Owner authorized continuation through sources, shared mob rendering, FX/telegraphs, sounds, tests and captures. Installed60 enlarged bodies and75 attached FX (135 exact atlas/feet parity checks), dynamic core-geometry ground effects, guarded/exposed glow and recoil policy,13 credited recorded foley remixes with separate two-voice cap. Atlas1024x8086; validate/build/standard18-page contact sheet PASS after trimming/replacing frozen ground textures; no tooling changes. Focused Warden/art/audio/creature checks and real OpenGL test-encounter captures PASS, including core parry/exposure and all three attacks/both facings. Harness Python/import and52 smokes PASS; initial90s core timeout resolved by standalone standard300s rerun:554 tests,0 failed,exit0. Focused9 Warden core tests also PASS. Original harness invocation retains its timeout failure; combined constituent-suite verification is green. Claude review authorized but blocked by expired OAuth; no cross-review PASS claimed. Details [[WARDEN_INTEGRATION]] and presentation/review/warden/README.md. Preserve existing dirty work; no core/data edits or main merge. Human appearance/sound/feel judgement pending; trial map/waves/rewards separate.
+
+## Codex session handoff: Warden full-range Cleave preview (2026-10-31)
+
+New-session starting point: `docs/CODEX_NEXT_SESSION_warden.md` (deleted on 2026-11-26; its facts are in [[WARDEN_INTEGRATION]]). Work branch agent/codex/progression; never merge to main. Current Warden review package is art/reference/warden_cleave_range_v4/: 60 body frames, 120 compact FX frames, 11 GIFs. Owner asked for all animations/FX, requested Astra polish, found attacks too faint, then found Cleave range mismatch. V3 improves contrast; V4 retains the attached blade trace and adds a separate active-only sweep covering the full core cone (reach46 + radius11 =57, half-angle0.9). Original body, warning geometry and timings preserved; exact-cone/alpha/palette/anchor/GIF/dark-exposure audit PASS. Project validator checked191 PNGs. No Warden runtime import/wiring, engine playtest, audio or new full harness run; latest look approval remains pending. Do not use the older V1/V2/V3 Cleave as the final review. Core Warden interface already exists; preserve Claude's completed Thornback/Glowmoth/projectile/particle/glow updates. Handoff records commits, rebuild/check commands, approval boundary and dirty-worktree cautions.
+
 ## Thornback effects finished and the Glowmoth orb (2026-10-31, Claude, owner-approved crossing of the split)
 
 Fixed the flat-line slam warning (snapshot lacked the cone angle), made the Glowmoth orb a real projectile (core, events, snapshot, 8 tests), and finished the creature effects: slam shock, cracks and rubble reach the real 145 px edge, visible healing links and heal pulses, orb, trail and pop, moth reveal, readable moth bars, chant release frames. Core 554 pass, 51 of 54 smokes pass headless (3 need a window). Details: docs/CROSS_REVIEW_thornback_v3.md (Follow-up). Captures: docs/previews/thornback_v3_real/ (not committed). Look and feel are the owner's call.
@@ -407,24 +908,53 @@ Fixed the flat-line slam warning (snapshot lacked the cone angle), made the Glow
 
 Slam reach 125, charge 6.6 px/tick over 24 ticks, eight root bursts (eight telegraphs, deterministic valid sites, an escape rule), the chant that calls exactly five Glowmoths, and the 2 percent per second summon regeneration (per Stag, never per moth) are in the core, with new events mob_summon_started, mob_summoned, mob_healed and mob view fields summoner_id, regen_active, live_summons, cast_start_tick, cast_release_tick. tests/core/test_stag_v3.gd (22), core suite 546 pass, three smokes pass. Cross-review of Codex 8ae4d9df: PASS with four small comments, see docs/CROSS_REVIEW_thornback_v3.md. Not verified: real renderer captures, the feel of eight roots, all numbers (first guesses).
 
+## Thornback / Glowmoth visual wiring (2026-10-30, Codex)
+
+Owner approved V3 and said wire them. Installed344 approved pixel/anchor-identical body/FX sprites; atlas/variants and17 contact pages rebuilt. Shared Explore renderer now syncs creature_effects on every map, places shock/roots/dust below actors and pose-matched horns within actor y-sort, uses actual core telegraph geometry, supports independent multiple root IDs, and cleans up on interruption/death/transition. Approved Stag breath/walk and Glowmoth pose tables installed. Future summon uses explicit non-damaging cast_start_tick/cast_release_tick progress; regeneration links require core regen_active plus caster-owned live moths, pulses require actual HP gain. Core still needs reach125, charge6.6/24ticks, eight real hazards, five real summons, Glowmoth combat/projectiles and2%max-HP/second healing. Handoff docs/CLAUDE_TASK_thornback_balance_v3.md. No core/data/tools/harness edits. Validator/build/preview,344 parity checks, focused effect/Stag smokes, real OpenGL captures and full harness PASS (save-dependent sandbox failures resolved by normal filesystem access to isolated test saves). Live captures distinguish natural attacks from future-rule fixtures; new rules not playtested/implemented. Details art/reference/thornback_fx_review_v3/LIVE_INTEGRATION.md. Graphify unavailable; Claude cross-review and final owner judgement pending.
+
+## Thornback V3 balance previews â€” review only (2026-10-30, Codex)
+
+Owner requested slam x2.5, faster charge, eight eruption sites, and 2% HP/second while any summoned Glowmoth survives. New offline review clips in art/reference/thornback_fx_review_v3/: revised_attacks.gif and moth_regeneration.gif. Slam125px; charge proposed6.6px/tick,24strike ticks (1.5x speed, same travel); eight independently warned radius34 sites; healing fixed2%max/second total, stops when last summoned moth dies. Native384x216, GIF3x, palette/hard-alpha/GIF timing/eight-site/healing-stop/approved-moth hashes pass. Visually inspected contact, temporal samples and final healing state. No runtime/core/data changes or Godot/full-harness run; real collision/renderer verification pending approved integration. Handoff docs/CLAUDE_TASK_thornback_balance_v3.md distinguishes owner requirements from proposals.
+
+## Thornback richer FX + five-moth chant â€” review only (2026-10-30, Codex/Astra)
+
+Owner approved Glowmoth visuals; approval and hashes recorded without changing approved GIFs. Owner requested richer Thornback FX with Astra and a new chant making antlers glow then spawning5 moths, to review before wiring. Astra sidecar gpt-6-astra produced strengthened existing slam/charge/root FX at art/reference/thornback_fx_review_v2/attacks_astra/thornback_existing_attacks_fx_4x.gif; technical review PASS (horn registration, body/telegraph protection, palette/hard alpha, decoded GIF timing). Parent produced summon/chant_summon_five.gif:8s,160 review frames, pose-following antler glow, runes/energy seeds, five portals and exactly5 unchanged approved moths visible after frame84. Native body/FX layers and anchors/timeline supplied; source palettes, unclipped bodies, duration and moth-hash/count audits pass. No runtime integration or gameplay/core/data changes by this work; other agents may be editing runtime concurrently. New summon state/cooldown/spawn limits/clear positions need core support after art approval; do not treat visual replicas as actual mobs. Existing moth approval does not approve the revised Stag FX. No generator credits; Astra account usage not exposed. No full runtime harness for reference-only work. README has reproduction/limitations; owner judgement pending.
+
+## Glowmoth / Stag animation proposals â€” review only (2026-10-30, Codex)
+
+Owner requested idle, movement, attacks and effects, shown here before wiring. art/reference/glowmoth_stag_animation_review_v1/ contains6 animated GIFs,132 independent native pose frames and52 separate FX frames, rebuild script, anchors/timing manifest and attack contact sheet. Reuses existing creature rigs read-only; new moth hover/banked flight, new stag breathing/walk loops, charged spirit orb/trail/burst and Stag slam/charge/root FX. Stag core phase lengths retained in preview; Glowmoth combat and root-cast gesture remain art proposals. Native Totoy36/hard-alpha/body-no-reserved checks and encoded GIF duration audit pass. No runtime/art src/build/core/data/tools edits; no credits. Owner approval and future real-renderer/collision review required before wiring. No full harness rerun for reference-only output; Graphify unavailable.
+
 ## Godot-editable migration, phases 0 and 1 (2026-10-30, Claude)
 
 Python generators write editable scenes, a headless Godot baker writes the core JSON back: all five data/scenes/*_props.json round-trip byte for byte, the three prop_defs files value for value (tests/test_godot_scenes.py, 7 tests). presentation/props/ has 100 prop scenes (colliders as visible circles, cast-shadow masks, light sockets); presentation/maps/glade_layered.tscn is the spike map; neither is used by the renderer yet. Codex task: docs/CODEX_TASK_prop_scenes.md. Details in docs/GODOT_EDITABLE_PLAN.md (Progress). Not verified: the look in the editor, pixel parity of a renderer wired to them.
 
-## Root Hollow props registered (2026-10-30, Claude)
-Codex's 12 new props (`root_hollow_*`) have real colliders in `data/props/prop_defs_root_hollow.json` and replace the blockout props in `data/scenes/root_hollow_layered_props.json` (21 proposed placements, the root clump moved off the trail, plus the root-knot barrier in the shortcut). New core rule: a prop state can follow a story flag (`"when": "flag:cleared_hollow_center"`), so the barrier opens, colliders and sprite, when the central fight is cleared. The shortcut entry moved to (62,17). Art and shadow catalogues merged. Tests: `tests/core/test_root_hollow.gd` (floors, Boar lane, exits, seal and opening, core rebuild). Handoff for Codex's lighting, shadows and visual checks: `docs/CODEX_HANDOFF_root_hollow_props.md`. Also fixed the cross-review finding (`fx_spin_contacts` sparks on already dead mobs). Python 85 tests, core 515 and the smoke tests pass; not play-tested.
+## Owner-marked Root Hollow lamps and shared rune glow (2026-10-30, Codex)
 
-## Codex task: real art for Root Hollow (2026-10-30, Claude)
-The owner's visual test of the Root Hollow blockout failed (generated floor, borrowed props). `docs/CODEX_TASK_root_hollow.md` is Codex's brief: ground painting first, then a new prop sheet (root-arch tree, root-knot barrier in two states, shrine altar, stone circle, glow mushrooms, ...), owner approval at each step, then import and wiring. Layout guide and the failed look: `art/reference/root_hollow_v1/`. **Review note for Codex:** the same day, at the owner's direct request, Claude also edited presentation/ and art/ (shared hero effects `presentation/common/hero_fx.gd`, Stag frame import and `mob_view.gd`, Root Hollow registrations and placeholder floor, earlier the UI-as-scenes work): please review those diffs. Nothing is merged to main.
+Owner explicitly allowed editing only the props array in data/scenes/root_hollow_layered_props.json. Removed old2 lamps; added4 at marked locations/facings (187,62 left;199,180 right;455,138 left;391,279 right), with real mirrored colliders/light sockets. Top cap kept within world. All other props and non-props fields unchanged by audit. Shared magical rune-stone glow now matches Stag glade; Root3-stone cluster has3 emitters; raised shader/planner light slots to32 (Root18 used, no drops), excludes self-owned shadow sources. Unlit puzzle pedestals stay unlit. Full harness passed; final11 Root collision/route tests and marked-lamp/night/local-shadow checks passed. Captures and limitations in presentation/review/root_hollow_final/LAMP_REVISION.md. No core changes; Graphify unavailable.
 
-## Root Hollow built as a playable blockout (2026-10-30, Claude)
-The route is now village -> woodland -> forest -> **Root Hollow** -> glade -> arena (`SceneDefs.ROOT_HOLLOW_LAYERED`, `data/scenes/root_hollow_layered_props.json`, 640x400). It has the layout of `presentation/review/chapter1_expansion/LAYOUT.md`: a broad central clearing (2 Boars + 2 Mosslings, Glowmoths to come), an optional shrine fork (3 Mosslings, 2 herbs), a south loop with a pocket to escape through, and a shortcut north to the village that stays shut until `cleared_hollow_center` (exit field `requires_flag`). The forest's root-gate exit now leads here and the glade's back exit returns here. **The ground is a generated placeholder** (`tools/art/make_root_hollow_blockout.py`, palette-only, hard pixels) and the props reuse the woodland and forest sets: the owner's approved painting and props replace `presentation/forest/root_hollow_layered_ground.png` later; keep the walkable shape or re-run the tool's outline. Debug jump: F12 / 0. Positions, mob choice and the shortcut are first guesses for the owner. Tests: `tests/core/test_root_hollow.gd`, `tests/smoke_root_hollow.gd`; the route tests (chapter route, explore core, forest, explore bot) were updated for the new link.
+## Root Hollow lighting/depth finish (2026-10-30, Codex)
 
-## Thornback Stag in the glade (2026-10-30, Claude)
-The glade's mini-boss is built: `Tuning.MOBS[stag]` (260 hp, radius 20, first-guess numbers for the owner) with a gold antler slam (cone, parry it), a red charge (line, dash it; crashes into props) and, after it roars at half health, red roots (a burst where the hero stood). `core/mob_field.gd` now supports many-attack mobs, cone and circle warnings and a phase two; `data/scenes/glade_layered_props.json` has the encounter `stag_glade` (3 herbs on clearing) and the root arch to the arena stays shut until `cleared_stag_glade` (new exit field `requires_flag`). The 58 reference frames of the Stag are imported by `art/reference/chapter1_creatures/install_mob_frames.py` into `art/src/stag_*` and drawn by `presentation/explore/mob_view.gd`. Not built yet: Edda's binding scene and the `freed` pose after the defeat (the Stag just dies), the root and slam effects (`fx_ch1_*`), and a screen-top boss bar (it has a wider bar over its head). Sprint is already given by Edda in the village, so the Stag gives herbs and opens the arch, not an Aspect. Tests: `tests/core/test_stag.gd`, `tests/smoke_stag_glade.gd`. The contact sheets were not regenerated.
+Reviewed Claude ad118e0f presentation changes: PASS, with flag-refresh/spark/catalogue checks. Added Root Hollow-only local-light projected silhouette shadows, adjusted night exposure and teal fixture pools; retained moon/contact shadows and existing native prop y-sort canopy occlusion. Live registered map captures cover full map, trails, centre, Boar red lane, Mossling gold lunge, shrine, pocket, barrier closed/open and tree front/behind. No core/data/outline/placement edits. Focused tests and fresh full harness PASSED (Python/import/core including Root Hollow route/collision tests/every smoke). Review and reproduction/limitations in presentation/review/root_hollow_final/REVIEW.md. Owner judges final appearance; no manual full-route playthrough claimed.
 
-## Forest route has its mobs (2026-10-30, Claude)
-`data/scenes/forest_layered_props.json` now has two encounters: `forest_mossling_trail` (3 Mosslings, x 136-190) and `forest_boar_bend` (2 Boars, x 268-285) before the lantern puzzle; the lantern puzzle, root gate, chest and exits are unchanged. Same rules as the Woodland Approach (`core/mob_field.gd`, `Tuning.MOBS`), so every hero skill works on them. Positions are a first guess for the owner to review: the two packs wake each other if the hero stands between them, and the second checkpoint (332,148) is inside the boars' wake radius (it is only reached by walking through them). Glowmoths are not built (no core behaviour yet; art only). Tests: `tests/core/test_forest_mobs.gd`, `tests/smoke_forest_mobs.gd`.
+## Mob idle loops installed globally (2026-10-30, Codex)
+
+Owner said "wire them". Installed24 Mossling playful-hop and36 Boar grazing frames from reviewed native sources,64x48 cells anchored32,40, with standard rebuilt atlas/contact sheets. Shared mob_view idle table selects new state names only for idle,100ms per frame. Dormant idle state_ticks is frozen, so selection uses simulation tick plus deterministic mob-id phase; pause holds frame and combat interrupts immediately. Core positions/collisions/AI unchanged. Actual Woodland renderer GIF/captures in art/reference/mob_idle_review_v1/ingame_idle.gif. Focused smoke and fresh full harness PASSED (Python/import/core/every smoke). All60 imported frames preserve the approved visible pixels. Original alert/combat states and Stag untouched. No credits; Graphify unavailable. Claude cross-review and owner in-game visual check pending.
+
+## Root Hollow separate sprites prepared â€” collision registration pending (2026-10-30, Codex)
+
+Owner approved no-cave v2 and asked to build it. Generated and imported 12 independent prop sprites (solid landmark tree), 24 separate cast-shadow masks and contact masks; native-size reductions preserve whole pixels and Totoy36/hard alpha. Regenerated atlas and14 contact pages. New type art/shadow metadata lives in pending_prop_art.json and pending_shadow_manifest.json because production catalogue tests require registered collision definitions; original production catalogues unchanged. Three teal light sockets prepared, existing bushes/lanterns reused. Static real-engine sparse preview: art/reference/root_hollow_v1/props_engine_review.png and props_renderer_{central,shrine,pocket}.png. Preview has21 proposed objects, open combat centre, no cave and existing y-sort/contact/moon-cast shadows/local light pools. Local lights do not yet ray-cast per-lamp prop occlusion. Live map still has blockout props/colliders; no core/data changes or collision certification. Handoff with exact dimensions/anchors/suggested bases, marked-up floor and placement list: docs/CLAUDE_TASK_root_hollow_prop_registration.md. Need Claude to register types/gate states and replace placement data before final collision/playable verification. Fresh full harness PASSED after deferring unregistered catalogues (Python/import/core/every smoke); focused catalogue and12-sprite/24-shadow audits also pass. Graphify unavailable.
+
+## Sparse Root Hollow props/lighting concept â€” confirmation pending (2026-10-30, Codex)
+
+Owner requested trees, bushes, roots, glowing stones/lamps and light spill/cast shadows with spacious fight floors, to preview before integration. Saved built-in imagegen composite at art/reference/root_hollow_v1/props_lighting_concept.png with exact prompt and limitations in PROPS_LIGHTING_PREVIEW.md. Visual concept only: no runtime, core, data, collision or lighting changes. Not a flattened ground replacement. New prop assets still need separate approval/import and anchors/base sizes for Claude collision registration. Wait for owner confirmation.
+
+## Root Hollow ground proposal â€” owner approval pending (2026-10-30, Codex)
+
+Step 1 only: generated ground painting with forest, woodland, glade and walkable guide attached; untouched raw, prompt, palette importer, 2x full map, three gameplay views, live Boar charge warning and neighbour comparison in art/reference/root_hollow_v1/. Ground temporarily installed for the real renderer. Capture fixture uses the F12 debug jump handler and hides borrowed props only for ground approval. No core/, data/, outline or prop changes. Forest/village palette helper scripts referenced by task are missing; used existing arena Lab palette snap/cleanup with 640x400 override. Ground palette/hard alpha and 58 Stag atlas/PNG/anchor audits pass. Root Hollow/Stag focused smokes pass; full harness PASSED (Python, import, core and every smoke, including Root Hollow, Stag and road Aspects). Read CROSS_REVIEW.md: FAIL, P2 false scythe sparks on previously dead nearby mobs; no other blocking finding in reviewed Claude presentation/art portions. OpenGL capture exits report one static texture leak; no successful-capture script errors. Owner judges style; no props until ground approved. Graphify unavailable.
+
+## Fantasy gauntlet cursor (2026-10-30, Codex)
+
+Restyled small menu hand with shaded stone-ramp metal fingers, bronze cuff and teal inset gem to match the fantasy UI. Native size, hotspot and visibility unchanged. Art validation/build/preview and cursor load/visibility smokes passed. Owner visual judgement pending. Graphify unavailable.
 
 ## Small hand cursor only for menus (2026-10-30, Codex)
 
@@ -455,7 +985,7 @@ Requested previews before integration. `art/reference/weapon_paths_review_v1/` h
 Owner requested playful Mossling hopping and boar grazing, to review here before integration. Review-only files in `art/reference/mob_idle_review_v1/`: combined GIF, individual loops, 60 native transparent frames, sprite sheets and timing/pose metadata. Reuses the existing editable creature rigs without modifying their tool or runtime assets. Mossling 24x100 ms (2.4 s), boar 36x100 ms (3.6 s); combined preview 7.2 s at 6x nearest-neighbour. All frames pass Totoy 36/no reserved colours/hard-alpha/unclipped checks; pose sheets inspected. No generator credits used. Runtime integration, core wandering/movement changes and art approval remain pending. Graphify unavailable in this environment; no graph refresh claimed. Review changes remain local pending owner feedback.
 
 ## Hero effects shared by the fight and the road (2026-10-29, Claude)
-The hero's combat effects (hit burst, particles and dust, parry ring, screen shake and flash, dash afterimages, and the Sprint, Echo Step and Stone Ward looks) now live in one base script, `presentation/common/hero_fx.gd`; `arena.gd` and `explore_scene.gd` both extend it, so the road shows the same effects as the fight. Mob and boss effects stay in each scene. The ExploreSnapshot hero now carries `sprint_ticks_left`. On 2026-10-29 the owner asked for the rest too: every Aspect (Breaking Edge, Gale Cut, Moon Cleave, Spirit Lantern, Phantom Cut, Sprint, Echo Step, Stone Ward) now works on the road against mobs (`core/explore_skills.gd`, hits go through `MobField.hit_mob`), with the same effects, and the katana's Black Form runs with its cut-in. Lightning Form (Dual Dagger) and Reaper's Coil (Chain Scythe) work on the road too (2026-10-30): they start on the nearest mob in front of the hero (aim direction, `Tuning.ROAD_TARGET_*`), hit every mob clumped within reach, each for less the more are hit (`Tuning.MULTI_HIT_*`), and the coil drags the mobs within `Tuning.CLUMP_RADIUS` of the hooked one in with it. Their effects and cut-ins come from the shared `hero_fx.gd`. Aiming stays on the walking direction (mouse aim was tried and reverted). The damage numbers against mobs reuse the fight's skill numbers and the mob exposed multiplier and are not balanced. Smoke tests and 479 core tests pass; the road look was checked by one capture only.
+The hero's combat effects (hit burst, particles and dust, parry ring, screen shake and flash, dash afterimages, and the Sprint, Echo Step and Stone Ward looks) now live in one base script, `presentation/common/hero_fx.gd`; `arena.gd` and `explore_scene.gd` both extend it, so the road shows the same effects as the fight. Mob and boss effects stay in each scene. The ExploreSnapshot hero now carries `sprint_ticks_left`. On 2026-10-29 the owner asked for the rest too: every Aspect (Breaking Edge, Gale Cut, Moon Cleave, Spirit Lantern, Phantom Cut, Sprint, Echo Step, Stone Ward) now works on the road against mobs (`core/explore_skills.gd`, hits go through `MobField.hit_mob`), with the same effects, and the katana's Black Form runs with its cut-in. Lightning Form (Dual Dagger) and Reaper's Coil (Chain Scythe) still need a boss to aim at and refuse on the road; they need a target rule for mobs (the owner's call). The damage numbers against mobs reuse the fight's skill numbers and the mob exposed multiplier and are not balanced. Smoke tests and 479 core tests pass; the road look was checked by one capture only.
 
 ## 384x216 SpriteCook UI installed (2026-10-29, Codex)
 
@@ -661,7 +1191,7 @@ Generated ground-only and 20-prop sheet with built-in ImageGen using the current
 
 Claude tasks before integration: promote approved shared defs/placements, split arch colliders so the opening stays free, classify antler/mushrooms/ferns deliberately (extractor currently marks every prop solid), define walkable outline, audit hero approaches and radius-20 Stag >=80% reachability. Human judges style, relative bush/mushroom sizes, shadow/tint and gameplay feel. No merge.
 
-Last updated: 2026-10-16 Â· Branch: `main` Â· **Everything described below is merged into `main`** (the human approved the merge on 2026-10-16: the playable combat arena, boss patterns, the hero from the human's reference art, the HUD, the Stage 2 harness and the harness-built test). Verified on `main` after the merge: validator, 57 Python tests, Godot import, 38 core tests and every smoke suite pass. The section names below still mention the feature branches they were built on; those branches and their worktrees still exist and were not deleted. Next likely steps: the human's new art from Gemini (see `docs/GEMINI_PROMPT_PACK.md`), then importer support for those sheets; more real harness runs.
+Last updated: 2026-10-16 Ã‚Â· Branch: `main` Ã‚Â· **Everything described below is merged into `main`** (the human approved the merge on 2026-10-16: the playable combat arena, boss patterns, the hero from the human's reference art, the HUD, the Stage 2 harness and the harness-built test). Verified on `main` after the merge: validator, 57 Python tests, Godot import, 38 core tests and every smoke suite pass. The section names below still mention the feature branches they were built on; those branches and their worktrees still exist and were not deleted. Next likely steps: the human's new art from Gemini (see `docs/GEMINI_PROMPT_PACK.md`), then importer support for those sheets; more real harness runs.
 
 ## Follow-ups: glade spring and slabs removed; occluder floor tightening PARTLY done (2026-10-22, NOT committed)
 
@@ -1279,3 +1809,7 @@ Generated six chronological aura steps, split into back/front rows, at art/refer
 ## Black katana sword trail concept (2026-10-17, NOT merged)
 
 Added the missing black sword swing effect as sword_trail_v1.png and a six-frame sword_swing_preview.gif over hero attack1 frames under art/reference/black_katana_form. Built-in imagegen supplied the artwork. Source provenance, preview processing and timing notes are in sword_trail_v1.json. Raw source margins need isolation/alignment before runtime import. This is an inactive concept, no game effect or core rules changed, and no full regression rerun. Human motion/art approval and Claude buff-state interface are still required for integration.
+
+## Warden body size proposal 2.5x (2026-10-31, Codex)
+
+Owner requested2.5x current size. art/reference/warden_size_2p5 contains60 nearest-neighbour120x120 bodies (anchor50,110), side-by-side idle/walk and all-body GIFs, comparison PNG and reproducible script. V4 hashes unchanged; source palette/hard alpha preserved. Review only, no runtime/core/range edits. Weapon-attached effects need re-registration before integration; ground hit geometry remains core-owned. Graphify unavailable. Existing dirty files preserved.
