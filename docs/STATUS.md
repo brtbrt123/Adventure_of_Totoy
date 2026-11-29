@@ -2,7 +2,8 @@
 
 Committed and pushed on the owner's "Commit" (`384d8e90`): the route, the card, the tests, the review pictures and the notes; only my
 two sections of `docs/architecture.md` went in (the owner's hunks there stay uncommitted with the owner's other files). The GIF stays
-out of git. The branch's open PR #5 (agent/codex/progression -> main) now carries this commit too.
+out of git. PR #5 (the kill reactions) was merged by the owner on 2026-11-29 (merge `97dece0d`) before this commit, so 4d is on
+`agent/codex/progression` only, not in `main` yet (a new PR when the owner wants one).
 
 **Wired** on the owner's "Approve, wire it": `presentation/explore/explore_scene.gd` opens the card `CHAPTER_END_DELAY` (160) ticks
 after the `rootcrown` encounter is cleared and fades it in over 24 ticks (keys ignored meanwhile) over the running world, the hero
