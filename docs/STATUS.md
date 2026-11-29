@@ -1,3 +1,18 @@
+## Kills that react to the killing blow, wired (2026-11-29, Claude, NOT committed)
+
+Owner: "Wire, no hit-stop". `kill_effects.gd` is the game's own now (slice, ash, stars, shatter; flash, bits, a short shake); the old
+death puff and ring are retired for normal mobs, bosses keep theirs. No hit-stop. The smoke checks the reactions and the look of every
+kind of killing blow (HIT FEEDBACK OK). The wired game matches the approved mock (362 of 382 pictures identical, the rest a few debris
+pixels and the herb popup's timing). Full harness: exit 0, all 58 suites passed.
+
+## Kills that react to the killing blow, proposed (2026-11-29, Claude, NOT committed; approved without hit-stop)
+
+Part 3 of the hit feedback. New `presentation/explore/kill_effects.gd`: slice (blades), ash (lightning, Spirit Lantern), stars (the Star
+Staff, after the owner asked about staff kills), shatter (blunt); a white flash, leaf/sap/dirt bits and a short shake on every kill;
+bosses keep their deaths. `explore_scene.gd` got an inert `kill_effects` hook (null in the game). Real-game GIFs from the same forest
+fight, with and without a 4-frame hit-stop (`presentation/review/hit_feedback/kills_*.gif`, `kills_boar_closeup.png`). Not wired.
+Plan: [[PLAN_hit_feedback]].
+
 ## Hit feedback wired: damage numbers, hit counter, the mob bar and level (2026-11-28, Claude, committed 9ac8a9b6)
 
 Owner: "Yes, wire them". In the game: `hit_numbers.gd` (chunky numbers per hit, kills and counters bigger, "xN HITS"), the new bar

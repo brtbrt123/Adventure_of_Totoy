@@ -44,8 +44,30 @@ makes numbers for Totoy's hits (his own damage and heals keep its numbers). `tes
 game, recorded with the same inputs (`capture_hits.gd` now records `wired/`), matches the approved run in all 280 pictures, pixel
 for pixel.
 
-## Part 3: kills (next)
+## Part 3: kills that react to the killing blow (2026-11-29, wired: "Wire, no hit-stop")
 
-The killing blow's `attack_hit` event carries `weapon_id` / `skill_id`, so no core change is needed: blades (katana, daggers,
-scythe, Moon Cleave, Gale Cut, Phantom Cut ...) slice the mob in two along the swing, lightning burns it to crumbling ash; every kill
-a flash and a short shake; optional hit-stop (3 to 4 frames frozen on a kill), shown with and without for the owner to decide.
+`presentation/explore/kill_effects.gd` (a world node, lit like the mobs): on a mob's fall (not the Stag, Warden or Colossus: their own
+deaths stay) its body flashes white for 3 ticks, then by the killing blow's `attack_hit` data (no core change):
+- **slice** (the katana, daggers, scythe; Gale Cut, Moon Cleave, Phantom Cut, Breaking Edge; the dagger barrage, Reaper's Coil): cut in
+  two along a slant rising away from Totoy (a cream and pale blue streak along the cut), the top half sliding off and dropping;
+- **ash** (the lightning strike, the Spirit Lantern): charred dark with the song's blue embers, then crumbling to grey ash from the top;
+- **stars** (the Star Staff's blows and its Disintegration; the owner asked "what if the kills came from a staff"): glowing pale, then
+  bursting into twinkling cream and blue star motes;
+- **shatter** (anything else, a blunt blow such as the Stone Ward): broken into a 3x3 of chunks flung out that land and rest.
+Every kill also throws 10 bits of leaf, sap and dirt (never red) and asks for a 3-tick shake; the pieces blink out over the last 14 of 60
+ticks (hard alpha, no fade). While it plays the scene does not draw the mob (`explore_scene.gd`'s `kill_effects` hook, null until wired).
+**Hit-stop** (the game holding 4 frames on each kill) was shown and **declined** by the owner ("Wire, no hit-stop").
+
+Pictures: `presentation/review/hit_feedback/capture_kills.gd` (windowed; the same forest fight; `--hitstop`, `--kind=ash|shatter` to
+force a look, `--weapon=star_staff` for the staff's own) and `tools/art/make_kill_gif.py`: `kills_slice.gif`, `kills_slice_hitstop.gif`,
+`kills_staff.gif`, `kills_ash.gif`, `kills_shatter.gif` (each kill zoomed, then slowed; 8 to 14 MB each, may stay out of git) and
+`kills_boar_closeup.png` (a boar kill in each look, 4x). The old death puff and its ring are held back in the capture: wiring retires
+them for normal mobs.
+
+Wired on the owner's "Wire, no hit-stop": `explore_scene.gd` creates `kill_effects`, clears and syncs it with the scene, hands it every
+event, takes its shake, and leaves a mob undrawn while its reaction plays; for normal mobs the old death puff (`encounter_effects.gd`)
+and the scene's death ring (`world_cues`) are retired (bosses keep theirs). `tests/smoke_hit_feedback.gd` now also checks the katana's
+kills slice, a slain mob is undrawn while its reaction plays, no old puff for a normal mob, and every kind of killing blow maps to its
+look (blades slice, the staff and Disintegration stars, lightning and the Spirit Lantern ash, the Stone Ward and anything else shatter).
+`capture_kills.gd -- --out=kills_wired` records the wired game: 362 of 382 pictures identical to the approved mock, the rest differ by
+a few debris pixels and the herb popup's real-time timing.
