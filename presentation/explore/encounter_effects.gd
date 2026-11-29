@@ -45,7 +45,9 @@ func handle_event(event: GameEvent, state: ExploreCore.ExploreSnapshot) -> void:
 		GameEvent.MOB_ALERTED: family = "alert"
 		GameEvent.PARRY_SUCCEEDED: family = "parry"
 		GameEvent.MOB_STAGGERED: family = "dust" if event.data.get("reason",&"")==&"crash" else "stagger"
-		GameEvent.MOB_DEFEATED: family = "death"
+		GameEvent.MOB_DEFEATED:  # a boss's puff; other mobs' kills react to the blow instead (kill_effects.gd, since 2026-11-29)
+			if event.data.get("type", &"") in [&"stag", &"warden", &"colossus"]:
+				family = "death"
 		GameEvent.MOB_DROPPED: family = "drop"
 	if not family.is_empty():effects.append({"family":family,"at":at,"tick":event.tick})
 func fx(family: String, at: Vector2, age: int, scale_value: int = 1) -> void:

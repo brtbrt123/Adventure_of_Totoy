@@ -60,6 +60,10 @@ const HitNumbers := preload("res://presentation/explore/hit_numbers.gd")
 const BarDrain := preload("res://presentation/explore/bar_drain.gd")
 var hit_numbers: HitNumbers  # Totoy's hits: chunky numbers and the "xN HITS" counter (the owner's yes, 2026-11-28)
 var bar_drain: BarDrain = BarDrain.new()  # the cream chunk of lost health on each mob's bar
+const KillEffects := preload("res://presentation/explore/kill_effects.gd")
+## Kills that react to the killing blow (docs/PLAN_hit_feedback.md, part 3; the owner's "Wire, no hit-stop", 2026-11-29): slice, ash,
+## stars or shatter. While a mob's reaction plays the scene does not draw that mob (nor its old death puff and ring); bosses keep theirs.
+var kill_effects: KillEffects
 const ProgressionView := preload("res://presentation/explore/progression_view.gd")
 var progression_view: ProgressionView
 
@@ -152,6 +156,8 @@ func _ready() -> void:
 	add_child(encounter_effects)
 	hit_numbers = HitNumbers.new()
 	add_child(hit_numbers)
+	kill_effects = KillEffects.new()
+	add_child(kill_effects)
 	practice_view = PracticeView.new()
 	add_child(practice_view)
 	creature_glow = CreatureGlow.new()  # the healing particles' additive glow, over the world and under the HUD
@@ -291,6 +297,7 @@ func enter_scene(scene: StringName, entry: StringName = &"", checkpoint: StringN
 	world_cues.clear()
 	encounter_effects.clear()
 	hit_numbers.clear()
+	kill_effects.clear()
 	bar_drain.clear()
 	colossus_view.clear()
 	creature_effects.clear()
@@ -314,6 +321,7 @@ func enter_scene(scene: StringName, entry: StringName = &"", checkpoint: StringN
 	practice_view.sync(snapshot, practice_effects, frames, sprites)
 	encounter_effects.sync(snapshot, colors, frames, sprites)
 	hit_numbers.sync(snapshot, colors)
+	kill_effects.sync(snapshot, colors, frames, sprites)
 	bar_drain.sync(snapshot)
 	creature_effects.sync(snapshot)
 	trial_fx.sync(snapshot.scene_id,snapshot.tick)
@@ -440,9 +448,11 @@ func advance(intent: InputFrame) -> void:
 	practice_view.sync(snapshot, practice_effects, frames, sprites)
 	encounter_effects.sync(snapshot, colors, frames, sprites)
 	hit_numbers.sync(snapshot, colors)
+	kill_effects.sync(snapshot, colors, frames, sprites)
 	bar_drain.sync(snapshot)
 	creature_effects.sync(snapshot)
 	shake_left = maxi(shake_left, creature_effects.fx.take_shake())  # the mobs' heavy blows shake the view
+	shake_left = maxi(shake_left, kill_effects.take_shake())  # and every kill a little
 	for blow: Dictionary in colossus_view.landed(snapshot):  # the Colossus's blows land: the arena's sound, shake and dust
 		practice_view.audio.cue(String(blow["cue"]), snapshot.tick)
 		if bool(blow["heavy"]):
@@ -488,8 +498,10 @@ func _on_event(event: GameEvent) -> void:
 	hud.combat_event(event)
 	encounter_effects.handle_event(event, snapshot)
 	hit_numbers.handle_event(event, snapshot)
+	kill_effects.handle_event(event, snapshot)
 	practice_view.audio.handle_event(event, snapshot.scene_id)
-	if event.type in [GameEvent.MOB_DEFEATED,GameEvent.ITEM_USED,GameEvent.HERO_RESPAWNED]:
+	var reacted: bool = event.type == GameEvent.MOB_DEFEATED and not KillEffects.BOSSES.has(event.data.get("type", &""))  # its kill reaction replaces the ring
+	if event.type in [GameEvent.MOB_DEFEATED,GameEvent.ITEM_USED,GameEvent.HERO_RESPAWNED] and not reacted:
 		world_cues.append({"type":event.type,"tick":snapshot.tick,"at":event.data.get("position",snapshot.hero.position)})
 	if event.type == GameEvent.ENCOUNTER_CLEARED:
 		toast_message = "THE GUARDIAN FALLS" if event.data.get("encounter_id", &"") == &"rootcrown" else "CLEARING CLEARED"
@@ -920,6 +932,8 @@ func drawables() -> Array[Dictionary]:
 		out.append({"kind": &"npc", "id": npc["id"], "at": npc["position"], "frame": String(npc_frames.get(npc["id"], "")), "left": bool(npc["facing_left"]), "shadow": HERO_SHADOW_RADIUS * height / HERO_HEIGHT, "tint": tint, "height": height})
 	out.append({"kind": &"hero", "id": &"totoy", "at": snapshot.hero.position, "frame": hero_frame, "left": facing_left, "shadow": HERO_SHADOW_RADIUS, "tint": tint, "height": HERO_HEIGHT})
 	for mob: Dictionary in snapshot.mobs:
+		if kill_effects.hides(int(mob["id"])):  # its kill reaction draws it
+			continue
 		if ColossusView.is_colossus(mob):  # a front view: never mirrored
 			out.append({"kind": &"mob", "id": str(mob["id"]), "at": mob["position"], "frame": ColossusView.FRAME, "left": false, "shadow": float(mob["radius"]) * 0.9, "tint": tint, "height": ColossusView.HEIGHT, "mob": mob})
 			continue
