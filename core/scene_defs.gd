@@ -4,7 +4,7 @@ extends RefCounted
 ## core/explore_core.gd runs a scene from this table; presentation draws it.
 ##
 ## The chapter's maps are LAYERED scenes (one floor painting + separate prop sprites, data/scenes/<id>_props.json read through
-## core/prop_scene.gd, docs/LAYERED_SCENE_PILOT.md) and the Colossus arena. The painted village, forest and glade were retired on
+## core/prop_scene.gd, docs/LAYERED_SCENE_PILOT.md). The old Colossus arena stays for the title's BOSS FIGHT practice only. The painted village, forest and glade were retired on
 ## 2026-10-28; SaveProfile.from_dict still moves a save from them to the layered twin (`migrate_legacy`).
 ##
 ##   village_layered   east exit                          -> woodland_layered "west"
@@ -17,13 +17,13 @@ extends RefCounted
 ##   root_hollow_layered north shortcut (once the hollow is cleared) -> hollow_trial_layered "south"
 ##   hollow_trial_layered bottom exit (shut while a trial wave lives) -> root_hollow_layered "shortcut"   (a dead end: the trial room)
 ##   glade_layered     bottom-left entrance               -> root_hollow_layered "glade_side"
-##   glade_layered     root arch                          -> arena            "start"      (the Colossus fight, for now)
+##   glade_layered     root arch (once the Stag falls)    -> rootcrown_layered "glade_side"   (the Colossus fight)
 ##   rootcrown_layered bottom of the stair                -> glade_layered    "rootcrown_side"
-##   arena             no exits (the fight's victory screen returns to the title)
+##   arena             no exits, and no exit leads here (the title's BOSS FIGHT; its victory screen returns to the title)
 ##
-## Rootcrown (2026-11-09, docs/FINAL_SCENE_chapter1.md) is the chapter's new final map, the beacon hill where the Colossus will be
-## fought. Until the boss lives there the glade's arch still leads to the arena, so the story keeps its fight; Rootcrown is reached
-## by the debug jump only.
+## Rootcrown (2026-11-09, docs/FINAL_SCENE_chapter1.md) is the chapter's final map, the beacon hill where the Colossus is fought
+## (core/colossus.gd). The glade's root arch has led there since 2026-11-29 (before, to the arena); a save made in the arena
+## resumes at the foot of Rootcrown's stair (`migrate_legacy`).
 ##
 ## The forest's root gate is solid until the lantern puzzle opens it; `gate_open` (a scene state flag, saved in
 ## SaveProfile.gate_open, toggled by the debug key F6 or G) builds the forest with the gate open.
@@ -85,17 +85,19 @@ static func get_def(scene_id: StringName) -> Dictionary:
 
 
 ## The layered twin of each painted scene, and of each painted checkpoint (ids of saves written before the migration).
-const LEGACY_SCENES: Dictionary = {&"village": VILLAGE_LAYERED, &"forest": FOREST_LAYERED, &"glade": GLADE_LAYERED}
+## The arena was the story's Colossus fight until 2026-11-29: a save there moves to the foot of Rootcrown's stair.
+const LEGACY_SCENES: Dictionary = {&"village": VILLAGE_LAYERED, &"forest": FOREST_LAYERED, &"glade": GLADE_LAYERED, &"arena": ROOTCROWN_LAYERED}
 const LEGACY_CHECKPOINTS: Dictionary = {
 	&"village_gate": &"village_layered_gate",
 	&"forest_entrance": &"forest_layered_entrance",
 	&"forest_puzzle": &"forest_layered_puzzle",
 	&"glade_entrance": &"glade_layered_entrance",
+	&"ruins_gate": &"rootcrown_layered_stair",
 }
 
 
 ## A saved scene and checkpoint moved to the layered maps: a painted scene becomes its layered twin and a painted
-## checkpoint its layered one (never the painted coordinates); any other id (layered, arena, unknown) is returned unchanged.
+## checkpoint its layered one (never the painted coordinates), and the arena Rootcrown; any other id (layered, unknown) is returned unchanged.
 ## A painted checkpoint that does not belong to the saved scene is dropped (the scene's default entry is used).
 static func migrate_legacy(scene_id: StringName, checkpoint_id: StringName) -> Dictionary:
 	if not LEGACY_SCENES.has(scene_id):

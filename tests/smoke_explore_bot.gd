@@ -3,7 +3,8 @@ extends SceneTree
 ## A walking bot plays the chapter route through the real exploration scene: from the village arrival it walks (path
 ## planned on the layout flood grid, tests/explore_bot.gd) to the east road, crosses into the forest with the fade,
 ## finds the root gate closed (no path north), opens it with the debug flag, walks to the north exit into the glade and
-## through the root arch into the arena (the Colossus fight is loaded). Then back: glade -> forest -> village.
+## through the root arch up to Rootcrown (the Colossus's hill, no other scene is loaded), and back down the stair. Then back:
+## glade -> forest -> village.
 const Explore := preload("res://presentation/explore/explore_scene.gd")
 const SceneDefs := preload("res://core/scene_defs.gd")
 const ExploreBot := preload("res://tests/explore_bot.gd")
@@ -89,8 +90,11 @@ func _run() -> void:
 	_expect(walk_out(&"to_forest", SceneDefs.FOREST_LAYERED), "woodland -> forest again")
 	_expect(walk_out(&"to_glade", SceneDefs.ROOT_HOLLOW_LAYERED), "forest -> Root Hollow again")
 	_expect(walk_out(&"to_glade", SceneDefs.GLADE_LAYERED), "Root Hollow -> glade again")
-	_expect(walk_out(&"to_arena", SceneDefs.ARENA), "glade -> arena (the root arch)")
-	_expect(changed_to == [Explore.ARENA_SCENE], "the Colossus fight is loaded once: %s" % str(changed_to))
+	_expect(walk_out(&"to_rootcrown", SceneDefs.ROOTCROWN_LAYERED), "glade -> Rootcrown (the root arch)")
+	_expect(scene.snapshot.hero.position == SceneDefs.get_def(SceneDefs.ROOTCROWN_LAYERED)["entries"][&"glade_side"], "arrives at the foot of Rootcrown's stair")
+	_expect(walk_out(&"to_glade", SceneDefs.GLADE_LAYERED), "Rootcrown -> glade (down the stair)")
+	_expect(scene.snapshot.hero.position == SceneDefs.get_def(SceneDefs.GLADE_LAYERED)["entries"][&"rootcrown_side"], "arrives under the glade's root arch")
+	_expect(changed_to.is_empty(), "no other scene is loaded on the way (the old arena stays the title's practice): %s" % str(changed_to))
 	print("bot route: %d scene changes" % scene.transitions)
 	scene.queue_free()
 	await process_frame

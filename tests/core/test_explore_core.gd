@@ -121,8 +121,9 @@ func test_the_scene_graph_is_consistent() -> void:
 			var target: Dictionary = SceneDefs.get_def(exit["target_scene"])
 			assert_true(target["entries"].has(exit["target_entry"]), "%s -> %s has no entry %s" % [exit["id"], exit["target_scene"], exit["target_entry"]])
 			targeted[exit["target_scene"]] = true
-	for scene_id: StringName in [SceneDefs.WOODLAND_LAYERED, SceneDefs.FOREST_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED, SceneDefs.GLADE_LAYERED, SceneDefs.ARENA, SceneDefs.VILLAGE_LAYERED]:
+	for scene_id: StringName in [SceneDefs.WOODLAND_LAYERED, SceneDefs.FOREST_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED, SceneDefs.GLADE_LAYERED, SceneDefs.ROOTCROWN_LAYERED, SceneDefs.VILLAGE_LAYERED]:
 		assert_true(targeted.has(scene_id), "%s is reachable from another scene" % scene_id)
+	assert_false(targeted.has(SceneDefs.ARENA), "no exit leads to the old arena (the title's practice fight only)")
 	# the graph of the brief
 	assert_eq(_exit(SceneDefs.VILLAGE_LAYERED, &"to_forest")["target_scene"], SceneDefs.WOODLAND_LAYERED)
 	assert_eq(_exit(SceneDefs.WOODLAND_LAYERED, &"to_village")["target_entry"], &"return")
@@ -134,7 +135,8 @@ func test_the_scene_graph_is_consistent() -> void:
 	assert_eq(_exit(SceneDefs.ROOT_HOLLOW_LAYERED, &"to_glade")["target_entry"], &"entrance")
 	assert_eq(_exit(SceneDefs.GLADE_LAYERED, &"to_forest")["target_scene"], SceneDefs.ROOT_HOLLOW_LAYERED, "the glade leads back into Root Hollow")
 	assert_eq(_exit(SceneDefs.GLADE_LAYERED, &"to_forest")["target_entry"], &"glade_side")
-	assert_eq(_exit(SceneDefs.GLADE_LAYERED, &"to_arena")["target_scene"], SceneDefs.ARENA)
+	assert_eq(_exit(SceneDefs.GLADE_LAYERED, &"to_rootcrown")["target_scene"], SceneDefs.ROOTCROWN_LAYERED, "the root arch leads up to Rootcrown")
+	assert_eq(_exit(SceneDefs.GLADE_LAYERED, &"to_rootcrown")["target_entry"], &"glade_side")
 	# every two-way pair: the return entry is next to the exit it came through
 	var north: Vector2 = SceneDefs.get_def(SceneDefs.FOREST_LAYERED)["entries"][&"north"]
 	assert_true(north.distance_to(_exit(SceneDefs.FOREST_LAYERED, &"to_glade")["rect"].get_center()) < 40.0, "the north entry is just below the forest exit")
@@ -171,7 +173,7 @@ func test_the_walking_bot_crosses_every_exit_through_the_real_layouts() -> void:
 		[SceneDefs.FOREST_LAYERED, &"village_side", &"to_village", false],
 		[SceneDefs.FOREST_LAYERED, &"village_side", &"to_glade", true],
 		[SceneDefs.GLADE_LAYERED, &"entrance", &"to_forest", false],
-		[SceneDefs.GLADE_LAYERED, &"entrance", &"to_arena", false],
+		[SceneDefs.GLADE_LAYERED, &"entrance", &"to_rootcrown", false],
 		[SceneDefs.FOREST_LAYERED, &"north", &"to_glade", false],
 	]
 	for route: Array in routes:

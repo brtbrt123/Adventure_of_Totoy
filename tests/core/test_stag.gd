@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## The Thornback Stag (the glade's mini-boss: Tuning.MOBS[stag], the encounter stag_glade in data/scenes/glade_layered_props.json): one mob with a
 ## gold antler slam (parry it), a red charge (dash across it) and, after it roars at half health, red roots; defeating it clears the glade,
-## pays the reward and opens the root arch to the arena (closed with a message until then).
+## pays the reward and opens the root arch to Rootcrown (closed with a message until then).
 
 const SceneDefs := preload("res://core/scene_defs.gd")
 const ExploreCore := preload("res://core/explore_core.gd")
@@ -158,4 +158,4 @@ func test_freeing_the_stag_clears_the_glade_and_opens_the_root_arch() -> void:
 	core.step(InputFrame.new())
 	core.player.position = arch.get_center()
 	core.step(InputFrame.new())
-	assert_true(core.exiting and core.pending_exit["target_scene"] == SceneDefs.ARENA, "now the arch leads to the arena")
+	assert_true(core.exiting and core.pending_exit["target_scene"] == SceneDefs.ROOTCROWN_LAYERED, "now the arch leads up to Rootcrown")

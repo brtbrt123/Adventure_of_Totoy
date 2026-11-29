@@ -1,0 +1,14 @@
+{
+ "note": "DRAFT LINES (Claude, 2026-11-29): the owner edits the text. The card shown when the Mossbound Colossus falls in Rootcrown (presentation/ui/chapter_end_card.tscn), until the real ending exists. `choices` are the two menu lines, in this order: keep exploring, return to the title.",
+ "title": "CHAPTER 1 COMPLETE",
+ "subtitle": "ROOTS",
+ "lines": [
+  "The forest beacon burns again.",
+  "One song of six answers. The briars part."
+ ],
+ "choices": [
+  "KEEP EXPLORING",
+  "RETURN TO TITLE"
+ ],
+ "hint": "W / S: CHOOSE    E / ENTER: CONFIRM"
+}

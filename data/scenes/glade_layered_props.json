@@ -183,15 +183,15 @@
    "target_entry": "glade_side"
   },
   {
-   "id": "to_arena",
+   "id": "to_rootcrown",
    "rect": [
     488,
     0,
     56,
     10
    ],
-   "target_scene": "arena",
-   "target_entry": "start",
+   "target_scene": "rootcrown_layered",
+   "target_entry": "glade_side",
    "requires_flag": "cleared_stag_glade",
    "blocked_text": "The root arch holds fast. The Stag still guards it."
   }

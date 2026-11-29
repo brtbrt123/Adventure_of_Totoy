@@ -99,7 +99,9 @@ flare, broken, stagger, roar, death, appear).
 ## Next
 
 - The owner's playtest of the body (debug key Y). Then **4d**: the story uses Rootcrown (the glade's arch leads there instead of the
-  old arena; the owner's choice 7 of step 3). After the dead state (40 ticks) the body is gone: whether the heap stays as a prop is
+  old arena; the owner's choice 7 of step 3). **Built 2026-11-29** (the owner: "Route story to Rootcrown"): the arch is `to_rootcrown`,
+  an arena save resumes at Rootcrown's stair; the chapter-end card (KEEP EXPLORING / RETURN TO TITLE) is wired on the owner's
+  "Approve, wire it" (pictures in `presentation/review/chapter_end/`). After the dead state (40 ticks) the body is gone: whether the heap stays as a prop is
   the owner's call (the victory cutscene comes last).
 
 ## The Gold Sweep reworked (2026-11-28, in the game: the owner's "Looks good, wire it")

@@ -117,7 +117,8 @@ func _title_screen() -> void:
 	title.started = false
 	changed_to.clear()
 	title.activate()
-	_expect(changed_to == [Title.ARENA_SCENE], "CONTINUE in the arena opens the fight")
+	start = Engine.get_meta(Title.EXPLORE_START_META, {})
+	_expect(changed_to == [Title.EXPLORE_SCENE] and start.get("scene", &"") == &"rootcrown_layered" and start.get("checkpoint", &"") == &"rootcrown_layered_stair", "CONTINUE from the old arena save resumes at the foot of Rootcrown (the story's fight since 2026-11-29): %s" % str(start))
 	Engine.remove_meta(Title.PERSIST_META)
 	if Engine.has_meta(Title.EXPLORE_START_META):
 		Engine.remove_meta(Title.EXPLORE_START_META)

@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## The official chapter route (the layered maps, since 2026-10-27): a new game starts in village_layered, the exits chain
-## village_layered -> forest_layered -> glade_layered -> arena and back, and a save from the painted maps resumes on the layered
+## village_layered -> forest_layered -> glade_layered -> rootcrown_layered and back (the root arch leads to Rootcrown since 2026-11-29), and a save from the painted maps resumes on the layered
 ## twin of its scene and checkpoint with every other field (flags, first sword, aspects, gate, record) intact.
 
 const SceneDefs := preload("res://core/scene_defs.gd")
@@ -35,8 +35,8 @@ func test_the_layered_exits_form_the_chapter_route() -> void:
 		[SceneDefs.ROOT_HOLLOW_LAYERED, SceneDefs.HOLLOW_TRIAL_LAYERED, &"south"],
 		[SceneDefs.HOLLOW_TRIAL_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED, &"shortcut"],
 		[SceneDefs.GLADE_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED, &"glade_side"],
-		[SceneDefs.GLADE_LAYERED, SceneDefs.ARENA, &"start"],
-		[SceneDefs.ROOTCROWN_LAYERED, SceneDefs.GLADE_LAYERED, &"rootcrown_side"],  # not entered from the glade yet: its arch leads to the arena until the Colossus lives in Rootcrown
+		[SceneDefs.GLADE_LAYERED, SceneDefs.ROOTCROWN_LAYERED, &"glade_side"],  # the root arch, once the Stag falls
+		[SceneDefs.ROOTCROWN_LAYERED, SceneDefs.GLADE_LAYERED, &"rootcrown_side"],
 	]
 	for link: Array in chain:
 		var exit: Dictionary = _exit_to(link[0], link[1])
@@ -49,10 +49,13 @@ func test_the_layered_exits_form_the_chapter_route() -> void:
 
 
 func test_walking_through_every_exit_hands_over_to_the_next_scene() -> void:
-	for link: Array in [[SceneDefs.VILLAGE_LAYERED, SceneDefs.WOODLAND_LAYERED], [SceneDefs.WOODLAND_LAYERED, SceneDefs.VILLAGE_LAYERED], [SceneDefs.WOODLAND_LAYERED, SceneDefs.FOREST_LAYERED], [SceneDefs.FOREST_LAYERED, SceneDefs.WOODLAND_LAYERED], [SceneDefs.FOREST_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED], [SceneDefs.ROOT_HOLLOW_LAYERED, SceneDefs.FOREST_LAYERED], [SceneDefs.ROOT_HOLLOW_LAYERED, SceneDefs.GLADE_LAYERED], [SceneDefs.GLADE_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED], [SceneDefs.GLADE_LAYERED, SceneDefs.ARENA], [SceneDefs.ROOTCROWN_LAYERED, SceneDefs.GLADE_LAYERED]]:
+	for link: Array in [[SceneDefs.VILLAGE_LAYERED, SceneDefs.WOODLAND_LAYERED], [SceneDefs.WOODLAND_LAYERED, SceneDefs.VILLAGE_LAYERED], [SceneDefs.WOODLAND_LAYERED, SceneDefs.FOREST_LAYERED], [SceneDefs.FOREST_LAYERED, SceneDefs.WOODLAND_LAYERED], [SceneDefs.FOREST_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED], [SceneDefs.ROOT_HOLLOW_LAYERED, SceneDefs.FOREST_LAYERED], [SceneDefs.ROOT_HOLLOW_LAYERED, SceneDefs.GLADE_LAYERED], [SceneDefs.GLADE_LAYERED, SceneDefs.ROOT_HOLLOW_LAYERED], [SceneDefs.GLADE_LAYERED, SceneDefs.ROOTCROWN_LAYERED], [SceneDefs.ROOTCROWN_LAYERED, SceneDefs.GLADE_LAYERED]]:
 		var core: ExploreCore = ExploreCore.new(link[0], &"", true)  # gate open so the forest's north exit is reachable
 		core.set_story_flags([&"debug_all_unlocked"] as Array[StringName])  # and the village road is open
 		var exit: Dictionary = _exit_to(link[0], link[1])
+		assert_false(exit.is_empty(), "%s has an exit to %s" % link)
+		if exit.is_empty():
+			continue
 		var goal: Vector2 = exit["rect"].get_center()
 		var inward: Vector2 = (core.size * 0.5 - goal).normalized()
 		core.place_at(goal + inward * 24.0)  # an exit fires only for a hero who walks into it
@@ -77,7 +80,8 @@ func test_a_painted_save_resumes_on_the_layered_twin() -> void:
 		["forest", "forest_puzzle", &"forest_layered", &"forest_layered_puzzle"],
 		["glade", "glade_entrance", &"glade_layered", &"glade_layered_entrance"],
 		["glade", "", &"glade_layered", &""],
-		["arena", "ruins_gate", &"arena", &"ruins_gate"],
+		["arena", "ruins_gate", &"rootcrown_layered", &"rootcrown_layered_stair"],  # the old story fight: resume at the foot of Rootcrown
+		["arena", "", &"rootcrown_layered", &""],
 		["village_layered", "village_layered_gate", &"village_layered", &"village_layered_gate"],
 	]:
 		var text: String = JSON.stringify({"version": 1, "scene_id": row[0], "checkpoint_id": row[1]})

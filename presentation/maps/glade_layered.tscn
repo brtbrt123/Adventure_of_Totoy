@@ -69,14 +69,14 @@ metadata/target_entry = "glade_side"
 position = Vector2(4.0, 15.0)
 shape = SubResource("Exit_1")
 
-[node name="to_arena" type="Area2D" parent="Exits"]
+[node name="to_rootcrown" type="Area2D" parent="Exits"]
 position = Vector2(488, 0)
-metadata/target_scene = "arena"
-metadata/target_entry = "start"
+metadata/target_scene = "rootcrown_layered"
+metadata/target_entry = "glade_side"
 metadata/requires_flag = "cleared_stag_glade"
 metadata/blocked_text = "The root arch holds fast. The Stag still guards it."
 
-[node name="Rect" type="CollisionShape2D" parent="Exits/to_arena"]
+[node name="Rect" type="CollisionShape2D" parent="Exits/to_rootcrown"]
 position = Vector2(28.0, 5.0)
 shape = SubResource("Exit_2")
 

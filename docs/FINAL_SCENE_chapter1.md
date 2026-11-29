@@ -32,7 +32,7 @@ name, the roots hold the song, and the name says both. The scene banner reads **
 
 | | |
 |---|---|
-| Way in | The Stag Glade's root arch opens onto a stone stair that climbs the hill (the glade's exit `to_arena` points here once the boss lives here) |
+| Way in | The Stag Glade's root arch opens onto a stone stair that climbs the hill (the glade's exit `to_rootcrown`, since 2026-11-29; before, `to_arena` led to the old arena) |
 | Layout | South: the stair and a small landing (checkpoint). North: the open hilltop ring, about 300x180 px of clear floor, no pillars (the old arena's boss snagged on them). Around the ring: a wall of roots and broken stones. At the top: the beacon tower, dark, wrapped in roots. |
 | Size | 640x360 as built (the glade is 560x336) |
 | Night | Moonlight; the song's blue leaking from the roots and the Colossus's cracks; the beacon dark until the end, then blue-white |
@@ -87,6 +87,8 @@ Numbers (damage, timings, health, posture) go in `core/tuning.gd` and are the ow
    It sets up the later chapters without naming the Regent.)
 9. **Home.** Lanternfen: a second hill answers the first; Edda binds the guardian's fragment; Mira marks the next region (Tides).
    Credits; "Chapter 1 complete" on the title screen.
+   Until these moments exist (2026-11-29): a "CHAPTER 1 COMPLETE" card (`presentation/ui/chapter_end_card.tscn`, text in
+   `data/dialogue/chapter1_end.json`) fades in 160 ticks after the fall: KEEP EXPLORING or RETURN TO TITLE.
 
 ## The map as built (2026-11-09, first build: look and size rejected in the owner's playtest)
 
@@ -95,7 +97,7 @@ Numbers (damage, timings, health, posture) go in `core/tuning.gd` and are the ow
 | Scene | `rootcrown_layered`, title ROOTCROWN, 640x360 (the glade is 560x336): `data/scenes/rootcrown_layered_props.json`, editable `presentation/maps/rootcrown_layered.tscn` (the source of truth; `tools/godot/bake_maps.gd` writes the JSON back) |
 | Art | `python tools/art/make_rootcrown_art.py` turns the approved `art/reference/rootcrown_v1/ground_raw.png` into the floor `presentation/forest/rootcrown_layered_ground.png` and `props_raw.png` into 14 props (`art/src/rootcrown_*.txt`, `data/props/prop_defs_rootcrown.json`, `presentation/props/rootcrown_*.tscn`): the beacon tower dark and lit (one canvas, a state pair), 3 standing stones, 2 dead stone lanterns, 2 rubble piles, 3 root clusters, 2 briar clumps |
 | Walkable | The plateau oval (centre 302,197, radii 228x96) and the stair corridor x 280..364 down to the bottom edge; the outline is clockwise like every scene's |
-| Way in and out | Entry `glade_side` (322,338) at the top of the stair; exit `to_glade` (the bottom edge of the stair) goes to the glade's new entry `rootcrown_side` (516,36), just under its root arch. The glade's arch exit still leads to the arena. |
+| Way in and out | Entry `glade_side` (322,338) at the top of the stair; exit `to_glade` (the bottom edge of the stair) goes to the glade's new entry `rootcrown_side` (516,36), just under its root arch. Since 2026-11-29 the glade's arch exit `to_rootcrown` leads here (entry `glade_side`), once the Stag has fallen. |
 | Checkpoint | `rootcrown_layered_stair` (322,280), on the landing |
 | Fight floor | 264x120 open floor from (190,132); the Colossus starts at (322,168) (`docs/previews/rootcrown_v1/layout.json`) |
 | Beacon | prop `beacon` at (321,108): `rootcrown_tower_dark` until the story flag `cleared_rootcrown`, then `rootcrown_tower_lit` (same place, same body); a faint blue glow when dark, a big blue-white light when lit (`presentation/common/local_lights.json`) |

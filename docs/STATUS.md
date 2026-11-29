@@ -1,3 +1,34 @@
+## The story reaches Rootcrown (step 4d), and the chapter-end card (2026-11-29, Claude, not committed)
+
+**Wired** on the owner's "Approve, wire it": `presentation/explore/explore_scene.gd` opens the card `CHAPTER_END_DELAY` (160) ticks
+after the `rootcrown` encounter is cleared and fades it in over 24 ticks (keys ignored meanwhile) over the running world, the hero
+idle. W/S (`menu_up`/`menu_down`) move the mark, E or Enter (`explore_interact`/`menu_accept`) confirm: KEEP EXPLORING (or Esc) closes
+it, RETURN TO TITLE saves progress and loads the title. Leaving the scene drops a coming card; another encounter's clear brings none.
+It decides nothing in the game (no core change). New `tests/smoke_chapter_end.gd` (CHAPTER END OK): the real fall, the delay, the
+fade, the data-file text, the mark, both choices, Esc, other clears, leaving the scene. The wired card matches the approved mock
+(`presentation/review/chapter_end/chapter_end_mock_vs_wired.png`; the few differing pixels are the world under the veil, which also
+differs between two runs before the card shows). The capture script now records the scene's own card.
+Full harness (59 suites, every one exit 0): its only flag was a script error in `test_chapter_route` (a walking test still aimed the
+glade at the arena: fixed, and a missing exit is now a test failure instead of a script error); core tests rerun: 609 passed, 0 failed,
+no script error.
+
+Owner: "Route story to Rootcrown". The Stag Glade's root arch (exit renamed `to_arena` -> `to_rootcrown`, in
+`data/scenes/glade_layered_props.json` and `presentation/maps/glade_layered.tscn`) leads to Rootcrown's `glade_side` once
+`cleared_stag_glade` is set; no exit leads to the old arena any more (the title's BOSS FIGHT keeps it). A save made in the arena
+(`ruins_gate`) now resumes at Rootcrown's `rootcrown_layered_stair` (`SceneDefs.LEGACY_SCENES` / `LEGACY_CHECKPOINTS`), so CONTINUE never
+drops a story player into the old fight. Tests updated: `test_chapter_route`, `test_explore_core` (also: no exit leads to the arena),
+`test_stag`, `test_glade_layered`, `smoke_explore_bot` (glade -> Rootcrown -> glade, no other scene loaded), `smoke_title` (CONTINUE from
+an arena save opens Rootcrown, plus the walking test in `test_chapter_route`). Core tests 609 passed, 0 failed; Python tests 55 OK;
+EXPLORE BOT SMOKE OK; TITLE SMOKE OK. Notes: the route comment in `core/scene_defs.gd`, `docs/architecture.md` (the route row and "The way in", my
+hunks only), [[FINAL_SCENE_chapter1]].
+
+Proposed first as a mock: what follows the Colossus's fall until the real ending exists. `presentation/ui/chapter_end_card.tscn` and `.gd`
+(the welcome card's look: the ornate panel, a Cinzel title, Pixelify lines) with draft text in `data/dialogue/chapter1_end.json`
+(CHAPTER 1 COMPLETE, ROOTS, two lines, KEEP EXPLORING / RETURN TO TITLE; the owner rewrites it). Review:
+`presentation/review/chapter_end/capture_chapter_end.gd` (real Rootcrown, the Colossus felled by a real swing, Totoy walking up, the card
+a mock fading in 160 ticks after the fall), `tools/art/make_chapter_end_review.py`, `chapter_end_sheet.png` and five stills;
+`chapter_end.gif` (7.6 MB) stays out of git.
+
 ## Kills that react to the killing blow, wired (2026-11-29, Claude, committed f49b3798)
 
 Owner: "Wire, no hit-stop". `kill_effects.gd` is the game's own now (slice, ash, stars, shatter; flash, bits, a short shake); the old

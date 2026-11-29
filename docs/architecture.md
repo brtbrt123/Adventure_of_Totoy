@@ -365,7 +365,7 @@ The non-combat scenes run on their own small core, `core/explore_core.gd`; the C
 | forest | `to_village` (left edge) | village `return` |
 | forest | `to_glade` (north, behind the root gate: solid while `gate_open` is false) | glade `entrance` |
 | glade | `to_forest` (bottom-left trail) | forest `north` (388,28, below the north exit) |
-| glade | `to_arena` (root arch) | arena `start` (the fight) |
+| glade | `to_rootcrown` (root arch, once `cleared_stag_glade`; was `to_arena` -> arena `start` until 2026-11-29) | rootcrown_layered `glade_side` (the Colossus's hill) |
 
 Checkpoints: `village_gate` (the arrival spot), `forest_entrance`, `forest_puzzle`, `glade_entrance`, `ruins_gate` (arena, recorded when the fight is entered). New game: village `arrival`.
 
@@ -485,6 +485,11 @@ Rootcrown's one encounter `rootcrown` holds the mob type `colossus` (`core/colos
 - **Solid body:** after every tick the hero is pushed out of its circle (`Colossus.push_hero`).
 - **The seal:** an encounter row may carry `seal` [[x, y, radius], ...]: solid circles that stand while the encounter is `active` (`MobField.seal_obstacles`, added to `ExploreCore.obstacles`; events `arena_sealed` / `arena_opened` {scene, encounter_id}). Rootcrown's closes the climb at y 680; the hero's defeat (reset) or the boss's fall opens it.
 - **The end:** its fall clears the encounter (`cleared_rootcrown`, which lights the beacon prop, `killed_rootcrown_1`, 200 EXP).
+- **The way in (2026-11-29):** the Stag Glade's root arch (`to_rootcrown`) leads to Rootcrown's `glade_side`; no exit leads to the old arena any more (the title's BOSS FIGHT only). A save made in the arena (`ruins_gate`) loads at Rootcrown's `rootcrown_layered_stair` (`SceneDefs.migrate_legacy`).
+- **The chapter-end card (presentation only, 2026-11-29):** on `encounter_cleared` {encounter_id `rootcrown`} the explore scene counts
+  `CHAPTER_END_DELAY` ticks, then shows `presentation/ui/chapter_end_card.tscn` (text from `data/dialogue/chapter1_end.json`); while it
+  is up the world steps with an empty input. KEEP EXPLORING closes it; RETURN TO TITLE saves the profile and loads the title. No rule
+  depends on it.
 - **Snapshot:** its `mobs` row adds `posture`, `posture_max`, `break_ticks`, `broken_ticks_left`, `invulnerable` (`Mob.view_extra`); `encounters` rows add `sealed` and `seal`. Its warnings are in `telegraphs` like any mob's.
 - **Presentation** (`presentation/explore/colossus_view.gd`): the body (since step 4, `docs/PLAN_colossus_step4.md`: 86 frames `colossus_<set>_right_<n>` from `tools/art/rig_colossus.py`, their fists and chest per frame in `presentation/explore/colossus_frames.json`) picked by `ColossusView.body_frame` from `state`, `state_ticks`, `attack_id` (the attack row's id, which stays through `recover`) and the ticks of its warnings (a combo's blows, the snare's second lane, the flare's rings and gold blow); asleep it is a mound, `alert` plays the appearing (`COLOSSUS_WAKE_TICKS` 150) with stone shards, dust, stomps and shakes at fixed alert ticks; the Boulder Toss's stone is held overhead, then thrown so it lands on the warned tick; the fight camera that keeps the whole body on screen (and its reach where it fits), the hero's outline behind it, its warnings' edges drawn unlit, its chest light (the props' lights out of view give way when the 48 are full), the arena's boss panel parked top right, the arena's strike sounds. `TelegraphView.draw_marker` takes the world's bounds (it clamped to the arena's 800x480).
 

@@ -66,6 +66,15 @@ const KillEffects := preload("res://presentation/explore/kill_effects.gd")
 var kill_effects: KillEffects
 const ProgressionView := preload("res://presentation/explore/progression_view.gd")
 var progression_view: ProgressionView
+const ChapterEndCard := preload("res://presentation/ui/chapter_end_card.gd")
+const CHAPTER_END_CARD: PackedScene = preload("res://presentation/ui/chapter_end_card.tscn")
+## The chapter-end card (presentation/ui/chapter_end_card.tscn, text in data/dialogue/chapter1_end.json; the owner's "Approve, wire
+## it", 2026-11-29): it fades in CHAPTER_END_DELAY ticks after the Colossus's encounter is cleared, over the running world (the hero
+## idles); W/S choose, E/Enter confirm: KEEP EXPLORING (or Esc) closes it, RETURN TO TITLE saves and leaves. It decides nothing in the game.
+const CHAPTER_END_DELAY: int = 160
+const CHAPTER_END_FADE: int = 24  # it ignores keys while it fades in
+var chapter_end: ChapterEndCard
+var chapter_end_ticks: int = -1  # ticks since the Colossus fell; -1 when no card is coming or shown
 
 const ARENA_SCENE: String = "res://presentation/arena/arena.tscn"
 const TITLE_SCENE: String = "res://presentation/menu/title.tscn"
@@ -218,6 +227,8 @@ func _ready() -> void:
 	conversation.blip = func() -> void: practice_view.audio.cue("dialogue_blip", snapshot.tick, 0.2)
 	reward_popup = RewardPopup.new()
 	$HUD.add_child(reward_popup)
+	chapter_end = CHAPTER_END_CARD.instantiate() as ChapterEndCard
+	$HUD.add_child(chapter_end)
 	var start: Dictionary = Engine.get_meta(START_META, {}) if Engine.has_meta(START_META) else {}
 	if Engine.has_meta(START_META):
 		Engine.remove_meta(START_META)
@@ -254,6 +265,8 @@ func ground_texture(scene: StringName) -> Texture2D:
 ## scene name and saves the scene as the current one. The arena is not explored: it loads the Colossus fight.
 func enter_scene(scene: StringName, entry: StringName = &"", checkpoint: StringName = &"") -> void:
 	_lamp_shadows.clear()
+	chapter_end_ticks = -1
+	chapter_end.show_card(false)
 	if scene == SceneDefs.ARENA:
 		_save_progress(SceneDefs.ARENA, &"ruins_gate")
 		change_scene.call(ARENA_SCENE)
@@ -362,6 +375,12 @@ func _physics_process(delta: float) -> void:
 	if snapshot != null and snapshot.defeated:
 		advance(InputFrame.new())
 		return
+	if chapter_end.visible:
+		var choose: int = (1 if Input.is_action_just_pressed("menu_down") else 0) - (1 if Input.is_action_just_pressed("menu_up") else 0)
+		var confirm: bool = Input.is_action_just_pressed("explore_interact") or Input.is_action_just_pressed("menu_accept")
+		if not chapter_end_input(choose, confirm, Input.is_action_just_pressed("menu_back")):
+			advance(InputFrame.new())
+		return
 	if character_menu.is_open:
 		if not character_menu.poll_input():
 			_update_hud()
@@ -460,9 +479,38 @@ func advance(intent: InputFrame) -> void:
 			_burst(blow["at"], 18, colors["j"], 1.4)
 	progression_view.sync(snapshot, colors, frames, sprites)
 	progression_view.visible=not character_menu.is_open and snapshot.dialogue.is_empty() and not conversation.controls_open
+	_tick_chapter_end()
 	_update_camera()
 	_update_hud()
 	queue_redraw()
+
+
+## Counts toward the chapter-end card after the Colossus's fall, opens it and fades it in.
+func _tick_chapter_end() -> void:
+	if chapter_end_ticks < 0:
+		return
+	chapter_end_ticks += 1
+	if chapter_end_ticks == CHAPTER_END_DELAY:
+		chapter_end.show_card(true)
+	if chapter_end.visible:
+		chapter_end.modulate.a = clampf(float(chapter_end_ticks - CHAPTER_END_DELAY) / CHAPTER_END_FADE, 0.0, 1.0)
+
+
+## The chapter-end card's keys: `choose` moves the mark (-1 up, 1 down), `confirm` takes the marked choice, `back` keeps exploring.
+## Ignored while it fades in. Returns true when the game leaves for the title (progress saved first).
+func chapter_end_input(choose: int, confirm: bool, back: bool) -> bool:
+	if not chapter_end.visible or chapter_end_ticks < CHAPTER_END_DELAY + CHAPTER_END_FADE:
+		return false
+	if choose != 0:
+		chapter_end.move(choose)
+	if back or (confirm and chapter_end.choice == 0):
+		chapter_end.show_card(false)
+		chapter_end_ticks = -1
+	elif confirm:
+		_save_progress(core.scene_id, core.last_checkpoint)
+		change_scene.call(TITLE_SCENE)
+		return true
+	return false
 
 
 func _on_event(event: GameEvent) -> void:
@@ -506,6 +554,8 @@ func _on_event(event: GameEvent) -> void:
 	if event.type == GameEvent.ENCOUNTER_CLEARED:
 		toast_message = "THE GUARDIAN FALLS" if event.data.get("encounter_id", &"") == &"rootcrown" else "CLEARING CLEARED"
 		toast_ticks = 110
+		if event.data.get("encounter_id", &"") == &"rootcrown":
+			chapter_end_ticks = 0  # the chapter-end card follows (_tick_chapter_end)
 	match event.type:
 		GameEvent.QUEST_COMPLETED, GameEvent.STAT_SPENT, GameEvent.STATS_RESET:
 			_save_progress(core.scene_id,core.last_checkpoint)
