@@ -1,11 +1,11 @@
-## Hit feedback wired: damage numbers, hit counter, the mob bar and level (2026-11-28, Claude, NOT committed)
+## Hit feedback wired: damage numbers, hit counter, the mob bar and level (2026-11-28, Claude, committed 9ac8a9b6)
 
 Owner: "Yes, wire them". In the game: `hit_numbers.gd` (chunky numbers per hit, kills and counters bigger, "xN HITS"), the new bar
 and level badge over every mob with its drain chunk (`MobView.draw_bar`, `bar_drain.gd`); the old mob numbers and the old bar and
 "L1" label are retired. New `tests/smoke_hit_feedback.gd` (HIT FEEDBACK OK). The wired game matches the approved run pixel for pixel
 (280 pictures). Full harness: exit 0, all 58 suites passed (57 and the new smoke).
 
-## Hit feedback proposed: damage numbers, hit counter, the mob bar and level (2026-11-28, Claude, NOT committed; approved)
+## Hit feedback proposed: damage numbers, hit counter, the mob bar and level (2026-11-28, Claude, committed 9ac8a9b6; approved)
 
 The owner sent a TikTok devlog as a reference (damage text, mob health bars, satisfying kills). New, not wired:
 `presentation/explore/hit_numbers.gd` (chunky pixel numbers per hit, bigger counters and killing blows, "xN HITS"),
