@@ -39,6 +39,7 @@ Open the `docs/` folder as a vault in Obsidian. Start here; every note links onw
 
 ## Art references
 - [[ART_PROMPTS_GEMINI]], [[GEMINI_PROMPT_PACK]]
+- [[ASSET_BACKUP]]: every asset backed up, organized, on the owner's private Google Drive (2026-11-29), what is still missing and how to update it (`tools/backup/drive_assets.py`)
 - Review images are in `previews/`
 
 ## Keeping this useful

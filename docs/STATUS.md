@@ -1,3 +1,18 @@
+## The assets backed up on Google Drive (2026-11-29, Claude in a side session; not committed)
+
+The owner asked to put all assets on Google Drive, organized. Done through the Claude Google Drive connector (Drive for desktop is not
+installed): a private folder **Adventure of Totoy - assets** in the owner's My Drive (only the owner has access; no file in it is
+shared) with 723 Drive files (105 zips, the rest loose) holding 14,842 project files, 622.5 MB, in 7 folders (sprites and tiles,
+references and generator originals, UI, maps, audio, fonts, review pictures and GIFs) plus `_backup record`, and the Google Doc
+**README - asset index** (each folder, the repo path it came from, licence and credit notes, what is missing, how to update). Audio
+without a confirmed licence is marked so (the owner's ElevenLabs sounds, the YouTube "Electric SHOCK" file, the woodland sounds).
+Never uploaded: `data/audio_candidates/`, `.godot/`, the owner's save, secrets; code and Godot `.import`/`.uid` files are left out.
+**Not uploaded: 20 files over the connector's limit (about 7.3 MB a file), 205 MB;** 13 are review GIFs that are not in git (the kill
+GIFs, `hit_feedback_before_after.gif`, five `colossus_5` GIFs, both `colossus_sweep` GIFs, `chapter_end.gif`), so this PC is their only
+copy: the owner drags them into the matching Drive folder, or Drive for desktop, or a byte-split upload. New and uncommitted:
+`tools/backup/drive_assets.py` (rebuilds the deterministic zips and lists what changed since the last upload) and [[ASSET_BACKUP]] (the
+steps to update it). The upload record is `%LOCALAPPDATA%\TotoyDriveBackup\uploaded.json` (a copy in Drive `_backup record`).
+
 ## The story reaches Rootcrown (step 4d), and the chapter-end card (2026-11-29, Claude, committed 384d8e90)
 
 Committed and pushed on the owner's "Commit" (`384d8e90`): the route, the card, the tests, the review pictures and the notes; only my
