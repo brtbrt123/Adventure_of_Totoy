@@ -5,6 +5,7 @@ const LocalPropShadows := preload("res://presentation/common/local_prop_shadows.
 ## The arena uses its own renderer. Save migration stays in core/SaveProfile.
 const ExploreCore := preload("res://core/explore_core.gd")
 const SceneDefs := preload("res://core/scene_defs.gd")
+const StoryBook := preload("res://core/story_book.gd")
 const InputFrame := preload("res://core/input_frame.gd")
 const GameCore := preload("res://core/game_core.gd")
 const SaveStore := preload("res://core/save_store.gd")
@@ -71,9 +72,15 @@ const CHAPTER_END_CARD: PackedScene = preload("res://presentation/ui/chapter_end
 ## The chapter-end card (presentation/ui/chapter_end_card.tscn, text in data/dialogue/chapter1_end.json; the owner's "Approve, wire
 ## it", 2026-11-29): it fades in CHAPTER_END_DELAY ticks after the Colossus's encounter is cleared, over the running world (the hero
 ## idles); W/S choose, E/Enter confirm: KEEP EXPLORING (or Esc) closes it, RETURN TO TITLE saves and leaves. It decides nothing in the game.
-const CHAPTER_END_DELAY: int = 160
+## 240 since 2026-11-30 (was 160): after the fall's story caption (data/dialogue/chapter1_story.json, shown 70 to 219 ticks after the fall).
+const CHAPTER_END_DELAY: int = 240
 const CHAPTER_END_FADE: int = 24  # it ignores keys while it fades in
 var chapter_end: ChapterEndCard
+const StoryOverlay := preload("res://presentation/ui/story_overlay.gd")
+const STORY_OVERLAY: PackedScene = preload("res://presentation/ui/story_overlay.tscn")
+## The story moments (step 6a, docs/PLAN_colossus_step6.md; the owner's "Yes, wire them", 2026-11-30): the snapshot's story_caption and
+## story_card drawn by presentation/ui/story_overlay.tscn, hidden while the menu, a conversation or the chapter-end card is up.
+var story_overlay: StoryOverlay
 var chapter_end_ticks: int = -1  # ticks since the Colossus fell; -1 when no card is coming or shown
 
 const ARENA_SCENE: String = "res://presentation/arena/arena.tscn"
@@ -227,6 +234,8 @@ func _ready() -> void:
 	conversation.blip = func() -> void: practice_view.audio.cue("dialogue_blip", snapshot.tick, 0.2)
 	reward_popup = RewardPopup.new()
 	$HUD.add_child(reward_popup)
+	story_overlay = STORY_OVERLAY.instantiate() as StoryOverlay
+	$HUD.add_child(story_overlay)
 	chapter_end = CHAPTER_END_CARD.instantiate() as ChapterEndCard
 	$HUD.add_child(chapter_end)
 	var start: Dictionary = Engine.get_meta(START_META, {}) if Engine.has_meta(START_META) else {}
@@ -480,6 +489,7 @@ func advance(intent: InputFrame) -> void:
 	progression_view.sync(snapshot, colors, frames, sprites)
 	progression_view.visible=not character_menu.is_open and snapshot.dialogue.is_empty() and not conversation.controls_open
 	_tick_chapter_end()
+	story_overlay.sync(snapshot.story_caption, snapshot.story_card, snapshot.tick)
 	_update_camera()
 	_update_hud()
 	queue_redraw()
@@ -719,8 +729,9 @@ func jump_to(scene: StringName) -> void:
 	if scene == &"hollow_trial_layered":  # T: the trial can be played again (debug only: the won flag and the opened chest are cleared)
 		var replay: Array[StringName] = core.story_flags.filter(func(f: StringName) -> bool: return f != &"cleared_hollow_trial" and f != &"trial_chest_opened")
 		core.set_story_flags(replay)
-	if scene == SceneDefs.ROOTCROWN_LAYERED:  # Y: the Colossus can be fought again (debug only: its win is cleared, the beacon goes dark)
-		var again: Array[StringName] = core.story_flags.filter(func(f: StringName) -> bool: return f != &"cleared_rootcrown" and f != &"killed_rootcrown_1")
+	if scene == SceneDefs.ROOTCROWN_LAYERED:  # Y: the Colossus can be fought again (debug only: its win is cleared, the beacon goes dark, its story moments play again)
+		var seen: Array[StringName] = StoryBook.flags_in_scene(core.story_book, scene)
+		var again: Array[StringName] = core.story_flags.filter(func(f: StringName) -> bool: return f != &"cleared_rootcrown" and f != &"killed_rootcrown_1" and not seen.has(f))
 		core.set_story_flags(again)
 	snapshot=core.snapshot()
 	_save_progress(core.scene_id,core.last_checkpoint)
@@ -1370,6 +1381,7 @@ func _update_hud() -> void:
 	reward_popup.blocked = conversation.controls_open or not snapshot.dialogue.is_empty() or character_menu.is_open or fade_phase != &"" or snapshot.defeated
 	conversation.colors = colors
 	conversation.visible = not character_menu.is_open and fade_phase == &""
+	story_overlay.visible = not character_menu.is_open and not chapter_end.visible and snapshot.dialogue.is_empty() and not conversation.controls_open
 	hud.training = snapshot.training if snapshot.dialogue.is_empty() and not conversation.controls_open and not character_menu.is_open else {}
 	hud.training_feedback = toast_message if toast_ticks > 0 else ""
 	hud.training_at = Vector2(snapshot.training.get("center", Vector2.INF)) - view_origin

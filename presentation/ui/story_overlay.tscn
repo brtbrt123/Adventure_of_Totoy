@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentation/ui/story_overlay.gd" id="1_scr"]
+[ext_resource type="FontFile" uid="uid://bxa12or38dv8m" path="res://presentation/fonts/Cinzel.ttf" id="2_fon"]
+[ext_resource type="FontFile" uid="uid://du7ymphjpifam" path="res://presentation/fonts/PixelifySans.ttf" id="3_fon"]
+
+[sub_resource type="FontVariation" id="cinzel"]
+base_font = ExtResource("2_fon")
+variation_opentype = {
+2003265652: 900.0
+}
+
+[sub_resource type="FontVariation" id="pixel"]
+base_font = ExtResource("3_fon")
+variation_opentype = {
+2003265652: 400.0
+}
+
+[node name="StoryOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 384.0
+offset_bottom = 216.0
+mouse_filter = 2
+script = ExtResource("1_scr")
+
+[node name="Caption" type="Control" parent="."]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 40.0
+offset_right = 342.0
+offset_bottom = 58.0
+mouse_filter = 2
+
+[node name="Band" type="ColorRect" parent="Caption"]
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(0.1098, 0.0941, 0.1412, 0.62)
+
+[node name="EdgeTop" type="ColorRect" parent="Caption"]
+layout_mode = 0
+offset_left = 24.0
+offset_right = 276.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.4157, 0.6588, 0.6039, 0.7)
+
+[node name="EdgeBottom" type="ColorRect" parent="Caption"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 17.0
+offset_right = 276.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(0.4157, 0.6588, 0.6039, 0.7)
+
+[node name="Text" type="Label" parent="Caption"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 3.0
+offset_right = 294.0
+offset_bottom = 15.0
+theme_override_colors/font_color = Color(0.8784, 0.9412, 0.9255, 1)
+theme_override_fonts/font = SubResource("pixel")
+theme_override_font_sizes/font_size = 8
+text = "Dead lanterns line the climb. Not one has burned since that night."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card" type="Control" parent="."]
+layout_mode = 0
+offset_top = 70.0
+offset_right = 384.0
+offset_bottom = 114.0
+mouse_filter = 2
+
+[node name="Band" type="ColorRect" parent="Card"]
+layout_mode = 0
+offset_right = 384.0
+offset_bottom = 44.0
+mouse_filter = 2
+color = Color(0.1098, 0.0941, 0.1412, 0.55)
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 384.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.9569, 0.9255, 0.8392, 1)
+theme_override_fonts/font = SubResource("cinzel")
+theme_override_font_sizes/font_size = 16
+text = "MOSSBOUND COLOSSUS"
+horizontal_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Card"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 27.0
+offset_right = 252.0
+offset_bottom = 28.0
+mouse_filter = 2
+color = Color(0.4157, 0.6588, 0.6039, 1)
+
+[node name="Subtitle" type="Label" parent="Card"]
+layout_mode = 0
+offset_top = 30.0
+offset_right = 384.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.4157, 0.6588, 0.6039, 1)
+theme_override_fonts/font = SubResource("cinzel")
+theme_override_font_sizes/font_size = 8
+text = "GUARDIAN OF THE FOREST BEACON"
+horizontal_alignment = 1

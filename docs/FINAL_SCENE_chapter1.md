@@ -88,7 +88,7 @@ Numbers (damage, timings, health, posture) go in `core/tuning.gd` and are the ow
 9. **Home.** Lanternfen: a second hill answers the first; Edda binds the guardian's fragment; Mira marks the next region (Tides).
    Credits; "Chapter 1 complete" on the title screen.
    Until these moments exist (2026-11-29): a "CHAPTER 1 COMPLETE" card (`presentation/ui/chapter_end_card.tscn`, text in
-   `data/dialogue/chapter1_end.json`) fades in 160 ticks after the fall: KEEP EXPLORING or RETURN TO TITLE.
+   `data/dialogue/chapter1_end.json`) fades in 240 ticks after the fall (160 until 6a): KEEP EXPLORING or RETURN TO TITLE.
 
 ## The map as built (2026-11-09, first build: look and size rejected in the owner's playtest)
 
@@ -146,7 +146,7 @@ art/src, its shadows from `tower_cut.json`), colliders, the entry, exit and chec
 | 3 | The **boss in the road engine**: the 6 kept attacks at the new size, the posture break and counter window, Reaper's Coil drag and stun, three phases, then the 5 new attacks; deterministic core tests for each | core (`core/mob_field.gd` or a boss module it drives) |
 | 4 | The **body frames** at 144 px: one pose sheet per attack (windup, strike, recover), idle, walk, hurt, posture broken, death | generated references, converted like the Warden's 2.5x poses; the owner approves the sheets |
 | 5 | The **effects**: the attack effects in the staff style, the blue cracks as real lights, shockwaves, debris, shake; the boss panel (`boss_panel.tscn`) | presentation |
-| 6 | The **story moments**: the climb, the entrance card, the phase changes, the death, the beacon lighting, the second memory, home and credits | cutscene and dialogue data, presentation |
+| 6 | The **story moments**: the climb, the entrance card, the phase changes, the death, the beacon lighting, the second memory, home and credits | cutscene and dialogue data, presentation; planned in [[PLAN_colossus_step6]] (6a built and wired 2026-11-30) |
 | 7 | Tests, in-game captures and GIFs, the owner's playtest and tuning | all |
 
 ## Picture prompts (step 1, for the owner's review before generating)

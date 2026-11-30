@@ -44,6 +44,7 @@ const QuestBook := preload("res://core/quest_book.gd")
 const Aspects := preload("res://core/aspects.gd")
 const ExploreSkills := preload("res://core/explore_skills.gd")
 const Trial := preload("res://core/trial.gd")
+const StoryBook := preload("res://core/story_book.gd")
 
 ## The story flag that means the hero owns his first sword (Tovan's handover, DialogueBook grants). A save that has met Tovan
 ## but has no such flag is an older save from before the handover existed: it is treated as armed (set_story_flags).
@@ -145,6 +146,10 @@ class ExploreSnapshot:
 	var exits: Array = []
 	var checkpoints: Array = []
 	var entries: Dictionary = {}
+	## The story moment on screen now (core/story_book.gd), {} when none: {id, kind, title, lines, start_tick, end_tick}. `story_caption` is
+	## the narration line (captions wait for one another), `story_card` the big name card. Presentation draws them; they decide nothing.
+	var story_caption: Dictionary = {}
+	var story_card: Dictionary = {}
 
 
 var tick: int = 0
@@ -181,6 +186,12 @@ var _armed: Dictionary = {}  # exit id -> true once the hero has been outside it
 var _blocked_told: Dictionary = {}  # exit id -> true while the hero stands in a closed exit (the message is said once per visit)
 var _queued: Array[GameEvent] = []  # events raised between steps (gate changes), emitted with the next step
 var _sealed: Array[StringName] = []  # the encounters whose seal circles are in `obstacles`
+var story_book: Dictionary = StoryBook.default_book()  # the road's story moments (data/dialogue/chapter1_story.json)
+var _story_entered: bool = false  # the scene_entered moments have been looked up (on the first step)
+var _captions: Array[Dictionary] = []  # story captions shown or waiting, in order, each with its start and end tick
+var _card: Dictionary = {}  # the name card on screen, {} when none
+## Ticks between two captions that follow each other.
+const STORY_CAPTION_GAP: int = 20
 
 
 ## `entry` empty = the scene's default entry. An unknown scene gives an empty world (and pushes an error).
@@ -596,6 +607,7 @@ func step(input: InputFrame) -> void:
 			trial.use(self, interact_target["id"], events)
 		if interact_target["kind"] == &"npc":
 			_start_talk(interact_target["id"], events)
+	_story(events)
 	last_events = events
 
 
@@ -704,7 +716,66 @@ func snapshot() -> ExploreSnapshot:
 	snap.exits = def.get("exits", []).duplicate(true)
 	snap.checkpoints = def.get("checkpoints", []).duplicate(true)
 	snap.entries = def.get("entries", {}).duplicate()
+	for caption: Dictionary in _captions:
+		if int(caption["start_tick"]) <= tick and tick <= int(caption["end_tick"]):
+			snap.story_caption = caption.duplicate(true)
+	if not _card.is_empty() and tick <= int(_card["end_tick"]):
+		snap.story_card = _card.duplicate(true)
 	return snap
+
+
+## The story moments this step's events start (core/story_book.gd): the first step of a scene looks up `scene_entered`; a checkpoint,
+## a fight's start or clear and a boss's phase change look up theirs. A `once` moment sets its flag `story_<id>` as it plays. Captions
+## queue behind the one showing; a card replaces the card showing; a moment's `delay` holds it back. Each emits `story_moment`.
+func _story(events: Array[GameEvent]) -> void:
+	_captions = _captions.filter(func(c: Dictionary) -> bool: return int(c["end_tick"]) >= tick)
+	if not _card.is_empty() and int(_card["end_tick"]) < tick:
+		_card = {}
+	if story_book.is_empty():
+		return
+	var triggers: Array[Dictionary] = []
+	if not _story_entered:
+		_story_entered = true
+		triggers.append({"event": "scene_entered"})
+	for e: GameEvent in events.duplicate():
+		match e.type:
+			GameEvent.CHECKPOINT:
+				triggers.append({"event": "checkpoint", "checkpoint": str(e.data.get("checkpoint_id", ""))})
+			GameEvent.ENCOUNTER_STARTED:
+				triggers.append({"event": "encounter_started", "encounter": str(e.data.get("encounter_id", ""))})
+			GameEvent.ENCOUNTER_CLEARED:
+				triggers.append({"event": "encounter_cleared", "encounter": str(e.data.get("encounter_id", ""))})
+			GameEvent.BOSS_PHASE_CHANGED:
+				triggers.append({"event": "boss_phase", "phase": int(e.data.get("phase", 0))})
+	for trigger: Dictionary in triggers:
+		trigger["scene"] = String(scene_id)
+		for id: StringName in StoryBook.matches(story_book, trigger, story_flags):
+			_play_moment(id, events)
+
+
+func _play_moment(id: StringName, events: Array[GameEvent]) -> void:
+	var m: Dictionary = StoryBook.moment(story_book, id)
+	var kind: StringName = StringName(str(m.get("kind", StoryBook.KIND_CAPTION)))
+	var lines: Array[String] = []
+	for line: Variant in m.get("lines", []):
+		lines.append(str(line))
+	var start: int = tick + int(m.get("delay", 0))  # a delay lets something else go first (the fall's LEVEL UP banner)
+	if kind == StoryBook.KIND_CAPTION and not _captions.is_empty():
+		start = maxi(start, int(_captions[-1]["end_tick"]) + STORY_CAPTION_GAP)
+	var shown: Dictionary = {"id": id, "kind": kind, "title": str(m.get("title", "")), "lines": lines, "start_tick": start,
+		"end_tick": start + int(m.get("hold", 180)) - 1}
+	if kind == StoryBook.KIND_CARD:
+		_card = shown
+	else:
+		_captions.append(shown)
+	var flag: StringName = StoryBook.flag_of(story_book, id)
+	if flag != &"":
+		_grant_flag(flag, events)
+	var data: Dictionary = shown.duplicate(true)
+	data.erase("id")
+	data["scene"] = scene_id
+	data["moment_id"] = id
+	events.append(GameEvent.new(GameEvent.STORY_MOMENT, tick, data))
 
 
 func _slot_unlocked(slot: Dictionary) -> bool:

@@ -1,7 +1,7 @@
 @tool
 extends Control
 ## The "Chapter 1 complete" card (chapter_end_card.tscn), shown over Rootcrown after the Mossbound Colossus falls, until the real
-## ending exists (the owner's "Approve, wire it", 2026-11-29). presentation/explore/explore_scene.gd opens it 160 ticks after the fall.
+## ending exists (the owner's "Approve, wire it", 2026-11-29). presentation/explore/explore_scene.gd opens it CHAPTER_END_DELAY (240) ticks after the fall.
 ## Its text comes only from data/dialogue/chapter1_end.json (the owner rewrites it). It holds no rules: the scene that opens it
 ## decides what a confirmed choice does (keep exploring, or back to the title). In the editor it is shown with the first choice.
 const TEXT_PATH: String = "res://data/dialogue/chapter1_end.json"

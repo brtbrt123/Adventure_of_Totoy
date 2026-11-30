@@ -35,6 +35,7 @@ Open the `docs/` folder as a vault in Obsidian. Start here; every note links onw
 - [[PLAN_colossus_step4]]: step 4, the Colossus's real body rigged from the approved concept (`tools/art/rig_colossus.py`) and its appearing animation; 4a previews in `presentation/review/colossus_4a/`, 4b sheets and GIFs in `colossus_4b/`, 4c real captures in `colossus_4c/` (wired 2026-11-28); 4d (2026-11-29): the glade's arch leads to Rootcrown, and the chapter-end card is wired (pictures in `presentation/review/chapter_end/`)
 - [[PLAN_colossus_step5]]: step 5, effects for the Colossus's six attacks kept from the arena (PixelFX ground-slam, stone shards, pale dust); proposals, GIFs and the wired comparison in `presentation/review/colossus_5/`; all six wired 2026-11-28
 - [[PLAN_hit_feedback]]: hit feedback from the owner's TikTok reference: damage numbers, hit counter, the redesigned mob bar and level badge (wired 2026-11-28), and kills that react to the killing blow (slice, ash, stars, shatter; wired 2026-11-29)
+- [[PLAN_colossus_step6]]: step 6, the story moments around the Colossus (6a-6e, the victory cutscene last); 6a's triggers in core (`core/story_book.gd`, `data/dialogue/chapter1_story.json`), its caption and name card wired (pictures in `presentation/review/story_6a/`)
 - [[STORY_ROAD_chapter1]]: draft story for the road from Lanternfen to the Stag Glade (follow the blue light); to be revised after the final-scene plan
 
 ## Art references

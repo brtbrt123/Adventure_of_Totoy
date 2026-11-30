@@ -351,7 +351,7 @@ Each event is a `GameEvent` with `type: StringName`, `tick: int` and `data: Dict
 | `boss_phase_changed` | `entity_id`, `phase` |
 | `game_result` | `result` |
 
-Exploration events (`scene_exit`, `checkpoint`, `interact`, `gate_changed`) are listed in "Scenes and exploration mode". `item_received` is described under "The first sword and item receipts". Training events (`training_post_hit`, `training_hero_hit`, `training_dodged`) are listed under "Training post and the village tutorial". Dialogue events (`dialogue_started`, `dialogue_advanced`, `dialogue_ended`, `flag_set`) are listed under "Dialogue and story flags". Mob and encounter events are listed under "Chapter route, mobs and encounters". Planned, not yet implemented: `aspect_dropped`, `artifact_dropped`, `quest_updated`, `entity_spawned`.
+Exploration events (`scene_exit`, `checkpoint`, `interact`, `gate_changed`) are listed in "Scenes and exploration mode". `item_received` is described under "The first sword and item receipts". Training events (`training_post_hit`, `training_hero_hit`, `training_dodged`) are listed under "Training post and the village tutorial". Dialogue events (`dialogue_started`, `dialogue_advanced`, `dialogue_ended`, `flag_set`) are listed under "Dialogue and story flags". Mob and encounter events are listed under "Chapter route, mobs and encounters". `story_moment` is under "The Mossbound Colossus on the road" (story moments). Planned, not yet implemented: `aspect_dropped`, `artifact_dropped`, `quest_updated`, `entity_spawned`.
 
 ## Scenes and exploration mode (chapter 1, 2026-10-22)
 
@@ -487,10 +487,20 @@ Rootcrown's one encounter `rootcrown` holds the mob type `colossus` (`core/colos
 - **The end:** its fall clears the encounter (`cleared_rootcrown`, which lights the beacon prop, `killed_rootcrown_1`, 200 EXP).
 - **The way in (2026-11-29):** the Stag Glade's root arch (`to_rootcrown`) leads to Rootcrown's `glade_side`; no exit leads to the old arena any more (the title's BOSS FIGHT only). A save made in the arena (`ruins_gate`) loads at Rootcrown's `rootcrown_layered_stair` (`SceneDefs.migrate_legacy`).
 - **The chapter-end card (presentation only, 2026-11-29):** on `encounter_cleared` {encounter_id `rootcrown`} the explore scene counts
-  `CHAPTER_END_DELAY` ticks, then shows `presentation/ui/chapter_end_card.tscn` (text from `data/dialogue/chapter1_end.json`); while it
+  `CHAPTER_END_DELAY` (240) ticks, then shows `presentation/ui/chapter_end_card.tscn` (text from `data/dialogue/chapter1_end.json`); while it
   is up the world steps with an empty input. KEEP EXPLORING closes it; RETURN TO TITLE saves the profile and loads the title. No rule
   depends on it.
 - **Snapshot:** its `mobs` row adds `posture`, `posture_max`, `break_ticks`, `broken_ticks_left`, `invulnerable` (`Mob.view_extra`); `encounters` rows add `sealed` and `seal`. Its warnings are in `telegraphs` like any mob's.
+- **Story moments (2026-11-30, step 6a of `docs/PLAN_colossus_step6.md`):** `core/story_book.gd` reads `data/dialogue/chapter1_story.json`
+  (`moments {id: {scene, on {event, checkpoint | encounter | phase}, kind caption | card, once, hold, title, lines}}`). After each
+  step `ExploreCore._story` matches the step's `checkpoint`, `encounter_started`, `encounter_cleared` and `boss_phase_changed` events
+  (and, on a scene's first step, `scene_entered`). A moment that plays emits `story_moment` {scene, moment_id, kind, title, lines,
+  start_tick, end_tick}; a `once` one sets the flag `story_<id>` first (never again in that save). Snapshot: `story_caption` (captions
+  queue, `STORY_CAPTION_GAP` ticks apart) and `story_card` (a new card replaces the old), each {id, kind, title, lines, start_tick,
+  end_tick} or {}. They decide nothing. Rootcrown: the climb and landing captions, the Colossus's name card on every wake, a caption at
+  phase 2, phase 3 and the fall. Presentation: `presentation/ui/story_overlay.tscn` (`sync(caption, card, tick)` fades them by their
+  ticks; wired in `explore_scene.gd`, hidden under the menu, a conversation and the chapter-end card). A moment may wait `delay` ticks
+  (the fall: 70, after the LEVEL UP banner). Debug key Y clears Rootcrown's `story_*` flags (`StoryBook.flags_in_scene`).
 - **Presentation** (`presentation/explore/colossus_view.gd`): the body (since step 4, `docs/PLAN_colossus_step4.md`: 86 frames `colossus_<set>_right_<n>` from `tools/art/rig_colossus.py`, their fists and chest per frame in `presentation/explore/colossus_frames.json`) picked by `ColossusView.body_frame` from `state`, `state_ticks`, `attack_id` (the attack row's id, which stays through `recover`) and the ticks of its warnings (a combo's blows, the snare's second lane, the flare's rings and gold blow); asleep it is a mound, `alert` plays the appearing (`COLOSSUS_WAKE_TICKS` 150) with stone shards, dust, stomps and shakes at fixed alert ticks; the Boulder Toss's stone is held overhead, then thrown so it lands on the warned tick; the fight camera that keeps the whole body on screen (and its reach where it fits), the hero's outline behind it, its warnings' edges drawn unlit, its chest light (the props' lights out of view give way when the 48 are full), the arena's boss panel parked top right, the arena's strike sounds. `TelegraphView.draw_marker` takes the world's bounds (it clamped to the arena's 800x480).
 
 ### The village sequence, unlocks and stat points (2026-10-28)

@@ -71,6 +71,9 @@ const TRAINING_HERO_HIT: StringName = &"training_hero_hit"
 const TRAINING_DODGED: StringName = &"training_dodged"
 ## A lantern switch was lit: data {scene, switch_id, lit (every lit switch id), all_lit}.
 const SWITCH_LIT: StringName = &"switch_lit"
+## A story moment plays (core/story_book.gd, data/dialogue/chapter1_story.json): {scene, moment_id, kind (caption or card), title,
+## lines, start_tick, end_tick}. A caption that comes while another shows waits for it (its start_tick is later than this event).
+const STORY_MOMENT: StringName = &"story_moment"
 
 var type: StringName = &""
 var tick: int = 0

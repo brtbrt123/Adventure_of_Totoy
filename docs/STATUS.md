@@ -1,4 +1,39 @@
-## The assets backed up on Google Drive (2026-11-29, Claude in a side session; not committed)
+## Step 6a wired: the story caption and name card in the game (2026-11-30, Claude; not committed)
+
+The owner: "Yes, wire them". `presentation/explore/explore_scene.gd` adds `presentation/ui/story_overlay.tscn` to the HUD (under the
+chapter-end card), calls `sync` with the snapshot's `story_caption` / `story_card` every step, and hides it while the TAB menu, a
+conversation, the controls card or the chapter-end card is up. As proposed with the pictures, the fall caption no longer meets the
+LEVEL UP banner (65 ticks): moments take an optional `delay` (`core/story_book.gd`, validated 0-300), the fall's is 70, so it shows
+70 to 219 ticks after the fall; so the chapter-end card waits for it: `CHAPTER_END_DELAY` 160 -> 240. New `tests/smoke_story.gd`
+(STORY OK: the climb caption with the data file's words and its fade, hidden under the menu, gone on time, the name card on the wake,
+the fall caption after the banner, the chapter-end card after it hiding the overlay); `test_story` checks the fall's delay;
+`smoke_chapter_end` passes with the new delay. The capture now records the scene's own overlay: `presentation/review/story_6a/`
+(`story_6a_sheet.png` the wired game, `story_6a_mock_sheet.png` the approved mock; the name card and captions match it).
+Full harness (60 suites): its only flag was my own `test_story` (the test felled the boss while the phase captions were still queued,
+so the fall's caption rightly waited behind them; the test now lets them finish); core tests rerun: 617 passed, 0 failed. Known: one
+blow that skips from phase 1 to 3 plays only the phase 3 caption (the core emits one phase change).
+
+## Step 6a: story moments in Rootcrown, core built, the look proposed (2026-11-30, Claude; not committed; wired, see above)
+
+The owner approved the step 6 plan ([[PLAN_colossus_step6]]: Totoy silent, story lines once per save, the name card on every wake,
+a fade home, Stone Ward, credits later) and said "Yes, build 6a".
+**Core (built):** new `core/story_book.gd` (load, match, validate) and `data/dialogue/chapter1_story.json` (six DRAFT moments for the
+owner to rewrite: the climb, the landing, the name card MOSSBOUND COLOSSUS / GUARDIAN OF THE FOREST BEACON, phase 2, phase 3, the
+fall). `core/explore_core.gd` matches each step's events (`scene_entered` on a scene's first step, `checkpoint`, `encounter_started`,
+`encounter_cleared`, `boss_phase_changed`), emits the new event `story_moment` (`core/game_event.gd`) and puts the moment in the
+snapshot (`story_caption`, queued `STORY_CAPTION_GAP` 20 ticks apart; `story_card`). A `once` moment sets `story_<id>` (saved).
+Debug key Y also clears Rootcrown's `story_*` flags (`presentation/explore/explore_scene.gd` `jump_to`). New `tests/core/test_story.gd`
+(8 tests: data valid, broken data rejected, a JSON phase matches the core's, the climb caption once, the landing waits for it, the
+card on every wake (also after a defeat), phase and fall captions through real swings, other scenes play none). Core tests: 617
+passed, 0 failed. Notes: [[architecture]] (a "Story moments" item under the Colossus, my hunk only).
+**Look (proposed, NOT wired):** `presentation/ui/story_overlay.tscn` / `.gd` (a caption strip at y 40-58 under the objective and boss
+panel, Pixelify 8 on a dark band with teal rules; a name card band at y 70-114, Cinzel 16 title and 8 subtitle) fed only from the
+snapshot. Real-game pictures with the overlay as a MOCK: `presentation/review/story_6a/` (`story_6a_sheet.png`, seven stills;
+`capture_story_6a.gd`, sheet by `tools/art/make_story_6a_review.py`). Seen there: the fall caption overlaps the LEVEL UP banner that
+pops at the kill (the owner decides: move the caption lower at the fall, or delay it). Wire on the owner's yes (add it to the HUD and
+call `sync` in `advance`, a smoke).
+
+## The assets backed up on Google Drive (2026-11-29, Claude in a side session; committed 682eafe4)
 
 The owner asked to put all assets on Google Drive, organized. Done through the Claude Google Drive connector (Drive for desktop is not
 installed): a private folder **Adventure of Totoy - assets** in the owner's My Drive (only the owner has access; no file in it is
@@ -9,7 +44,7 @@ without a confirmed licence is marked so (the owner's ElevenLabs sounds, the You
 Never uploaded: `data/audio_candidates/`, `.godot/`, the owner's save, secrets; code and Godot `.import`/`.uid` files are left out.
 **Not uploaded: 20 files over the connector's limit (about 7.3 MB a file), 205 MB;** 13 are review GIFs that are not in git (the kill
 GIFs, `hit_feedback_before_after.gif`, five `colossus_5` GIFs, both `colossus_sweep` GIFs, `chapter_end.gif`), so this PC is their only
-copy: the owner drags them into the matching Drive folder, or Drive for desktop, or a byte-split upload. New and uncommitted:
+copy: the owner drags them into the matching Drive folder, or Drive for desktop, or a byte-split upload. Committed (`682eafe4`):
 `tools/backup/drive_assets.py` (rebuilds the deterministic zips and lists what changed since the last upload) and [[ASSET_BACKUP]] (the
 steps to update it). The upload record is `%LOCALAPPDATA%\TotoyDriveBackup\uploaded.json` (a copy in Drive `_backup record`).
 
