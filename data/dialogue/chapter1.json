@@ -1,5 +1,5 @@
 {
- "note": "DRAFT LINES (Claude, 2026-10-27): the owner edits the text. Structure: npcs[npc id] = conditions in order, the first whose `when` holds is played (a last entry without `when` is the fallback). `when` = {flags: [all must be set], not: [none may be set]}. A dialogue sets its `set` flags when it ends (finished or skipped). A line may override `speaker` and `portrait`. Limits: 110 characters a line, 60 lines in the whole book.",
+ "note": "DRAFT LINES (Claude, 2026-10-27; rewritten by Claude on the owner's ask, 2026-11-30): the owner edits the text. Structure: npcs[npc id] = conditions in order, the first whose `when` holds is played (a last entry without `when` is the fallback). `when` = {flags: [all must be set], not: [none may be set]}. A dialogue sets its `set` flags when it ends (finished or skipped). A line may override `speaker` and `portrait`. Limits: 110 characters a line, 60 lines in the whole book.",
  "npcs": {
   "mira": [
    {
@@ -153,19 +153,19 @@
    ],
    "lines": [
     {
-     "text": "Totoy? By the lanterns, it is you. I thought the road had swallowed you."
+     "text": "Totoy? It's really you. We lit a lantern for you every night you were gone."
     },
     {
-     "text": "You are carrying a beacon key. May I see it? Careful, it is cracked straight through."
+     "text": "Is that a beacon key? Let me see. Careful, the crack runs straight through it."
     },
     {
-     "text": "Cracked, and still humming. The Heartloom is not finished with you yet."
+     "text": "Cracked, and it still hums. Whatever happened that night, the key remembers it, even if you don't."
     },
     {
-     "text": "Look at the hills. Five beacons dark, one glowing weakly. That one belongs to the forest."
+     "text": "Look at the hills. Five beacons dark, and one barely glowing. That faint one is the forest's."
     },
     {
-     "text": "Find Tovan at the forge and Edda by her hut. Then take the east road. I will wait here."
+     "text": "Tovan has a blade waiting at the forge, and Edda wants a word. Then take the east road."
     }
    ]
   },
@@ -174,10 +174,10 @@
    "portrait": "mira",
    "lines": [
     {
-     "text": "The east road leads to the forest, and the forest holds the nearest beacon song."
+     "text": "The east road runs into the old forest. Whatever stole the forest's song is out there."
     },
     {
-     "text": "Tovan and Edda know things I only draw on maps. Talk to them before you go."
+     "text": "See Tovan and Edda before you go. I draw the roads; they know what walks them."
     }
    ]
   },
@@ -186,13 +186,13 @@
    "portrait": "mira",
    "lines": [
     {
-     "text": "Edda sent you after the Thornback Stag? She does not trust many people with that."
+     "text": "Edda is sending you after the Thornback Stag? She doesn't trust many people with her creatures."
     },
     {
-     "text": "The root gate in the forest is stuck. Two lanterns must be lit before the roots let go."
+     "text": "The forest's root gate is shut tight. Light both lanterns beside it and the roots will let go."
     },
     {
-     "text": "Come back when the beacon burns. I will have the next region marked for you."
+     "text": "Bring that beacon back to life, and I'll have the next road on the map before you're home."
     }
    ]
   },
@@ -214,19 +214,19 @@
    ],
    "lines": [
     {
-     "text": "Hold out your hands, Totoy. This is a Black Katana, and it is yours. It was always yours."
+     "text": "Hold out your hands. This Black Katana came back to my forge without you. Now you're back. Take it."
     },
     {
-     "text": "Worn, but the edge is honest. Mind the weight. A blade like that rewards patience."
+     "text": "The edge is worn but honest. Don't swing it like an axe. Let the weight do the work."
     },
     {
-     "text": "Dash is your best friend out there. It carries you through trouble faster than a sword can."
+     "text": "Your dash is quicker than any blade. When in doubt, get out of the way first."
     },
     {
-     "text": "Remember the colours. Gold attacks can be parried. Red attacks, you dodge. No exceptions."
+     "text": "Remember the colours. Gold, you can parry. Red, you dodge. Nobody argues with red."
     },
     {
-     "text": "Practise on the training post by my forge. It swings back to teach you, but it never hurts."
+     "text": "Try it on the training post by the forge. It swings back to teach you, but it never bites."
     }
    ]
   },
@@ -235,13 +235,13 @@
    "portrait": "tovan",
    "lines": [
     {
-     "text": "Step close to the post and it wakes. Strike it three times, then dash through the ring."
+     "text": "Step up to the post and it wakes. Hit it three times, then dash through the ring."
     },
     {
-     "text": "When it glows gold, parry just before the hit. When it glows red, dash. A parry does nothing to red."
+     "text": "When it glows gold, parry just before it lands. When it glows red, dash clear. A parry won't stop red."
     },
     {
-     "text": "Come back when you have done all four lessons. Then we talk about the forest."
+     "text": "Finish all four lessons, then come back. Then we talk about the forest."
     }
    ]
   },
@@ -253,13 +253,13 @@
    ],
    "lines": [
     {
-     "text": "Dash, strike, parry, dodge. You learned all four, and the post never touched you. Better than I did."
+     "text": "Dash, strike, parry, dodge. All four, and the post never laid a finger on you. Better than I did."
     },
     {
-     "text": "Keep it simple out there. Gold, parry. Red, dash. Do not argue with a red attack."
+     "text": "Out there, keep it simple. Gold, parry. Red, dash. Everything else is noise."
     },
     {
-     "text": "And bring me anything strange the forest gives up. I will tell you what it is worth."
+     "text": "And bring me anything strange the forest gives up. I'll tell you what it's worth."
     }
    ]
   },
@@ -268,10 +268,10 @@
    "portrait": "tovan",
    "lines": [
     {
-     "text": "The forest is not a training post. It will not wait for you to be ready."
+     "text": "The forest is no training post. It won't wait for you to be ready."
     },
     {
-     "text": "Come back and show me what you bring."
+     "text": "Come back in one piece. The blade too, if you can manage it."
     }
    ]
   },
@@ -283,22 +283,22 @@
    ],
    "lines": [
     {
-     "text": "So the key came home, and so did you. Sit a moment, Totoy. Listen."
+     "text": "So the key came home, and you with it. Sit a moment, Totoy. Listen."
     },
     {
-     "text": "The creatures in the forest were not always like this. Something frightened their hearts."
+     "text": "The creatures in the forest weren't always like this. Something frightened their hearts out of order."
     },
     {
-     "text": "When one falls, a fragment of its power is left behind. Most people would let it fade."
+     "text": "When one falls, a fragment of its power is left behind. Most people let it fade."
     },
     {
-     "text": "I teach another way. You can bind that fragment, without destroying what remains of it."
+     "text": "I teach another way. You can bind that fragment without destroying what is left of the creature."
     },
     {
-     "text": "Take this: a fragment of the fleet-footed ones. Sprint. Open the menu with Tab and bind it to a slot."
+     "text": "Here: a fragment of the fleet-footed ones. Sprint. Press Tab to open the menu and bind it to a slot."
     },
     {
-     "text": "The Thornback Stag, past the root gate, is calm enough to bind. Find it, and be gentle."
+     "text": "The Thornback Stag waits past the root gate. It is calm enough to bind. Find it, and be gentle."
     }
    ],
    "grants": [
@@ -317,13 +317,13 @@
    "portrait": "edda",
    "lines": [
     {
-     "text": "The Stag guards its glade beyond the root gate. Light both lanterns to open the way."
+     "text": "The Stag keeps its glade beyond the root gate. Light both lanterns and the way will open."
     },
     {
-     "text": "Tab opens the character menu. Check your Aspects before you meet it."
+     "text": "Press Tab and look over your Aspects before you meet it."
     },
     {
-     "text": "A bound power is a loan, not a gift. Treat it as one."
+     "text": "Remember: a bound power is a loan, not a gift. Treat it like one."
     }
    ]
   },
@@ -332,10 +332,10 @@
    "portrait": "edda",
    "lines": [
     {
-     "text": "You have bound your first Aspect. Feel how it answers when you call it?"
+     "text": "Your first binding. Do you feel how it answers when you call it?"
     },
     {
-     "text": "Use it in the glade. The Stag will test whether you listen."
+     "text": "Take it into the glade. The Stag will test whether you listen."
     }
    ]
   },
@@ -344,16 +344,16 @@
    "portrait": "elder",
    "lines": [
     {
-     "text": "The Night of Returning Lights was never quiet before. Now only one hill answers."
+     "text": "The Night of Returning Lights was never quiet before. This year only one hill answered, and barely."
     },
     {
-     "text": "The shrine remembers every song, even the ones we have forgotten."
+     "text": "The shrine remembers every song, even the ones the valley has forgotten."
     },
     {
-     "text": "You walk like someone who has lost something. I know that walk well."
+     "text": "You walk like someone who has lost something. I know that walk. I have walked it."
     },
     {
-     "text": "Before you go, fetch my herb basket from the chest on the west lawn. Herbs mend what a blade cannot."
+     "text": "Before you go, fetch my herb basket from the chest on the west lawn. Herbs mend what a blade can't."
     }
    ],
    "set": [
@@ -365,10 +365,10 @@
    "portrait": "elder",
    "lines": [
     {
-     "text": "Edda has taught you to bind? Then the old ways are not dead after all."
+     "text": "Edda has taught you to bind? Then the old ways aren't dead after all."
     },
     {
-     "text": "Do not waste what you bind, child. The valley has little power left to spare."
+     "text": "Don't waste what you bind, child. The valley has little power left to spare."
     },
     {
      "text": "May the lanterns guide you. They have guided every Waykeeper before you."
@@ -380,13 +380,13 @@
    "portrait": "child",
    "lines": [
     {
-     "text": "Are you the one with the broken key? Everyone is talking about it."
+     "text": "Are you the one with the broken key? Everyone's talking about you."
     },
     {
-     "text": "I saw a light in the forest last night. It was not a lantern. It was blue."
+     "text": "I saw a light in the forest last night. It wasn't a lantern. It was blue, and it moved."
     },
     {
-     "text": "Mama says I must not go there. Will you tell me what you find?"
+     "text": "Mama says I mustn't go near the trees. Will you tell me what it was?"
     }
    ]
   },
@@ -395,13 +395,13 @@
    "portrait": "worker",
    "lines": [
     {
-     "text": "These crates are for the beacon hill. If the beacon ever lights again, they will be ready."
+     "text": "These crates are lamp oil for the beacon hill. If it ever burns properly again, we'll be ready."
     },
     {
      "text": "Mind the east road. Mosslings have been creeping out of the forest after dark."
     },
     {
-     "text": "They are slow, but they hit hard. Learn the colours before you meet one."
+     "text": "They're slow, but they hit hard. Learn the colours before you meet one."
     }
    ]
   },
@@ -410,10 +410,10 @@
    "portrait": "tovan",
    "lines": [
     {
-     "text": "The forge is hot, and I do not hand blades to strangers."
+     "text": "The forge is hot, and I don't hand blades to strangers."
     },
     {
-     "text": "Mira will vouch for you. See her at the gate first."
+     "text": "Talk to Mira first. If she vouches for you, so will I."
     }
    ]
   },
@@ -437,7 +437,7 @@
      "text": "You found it. My herb basket, safe and sound."
     },
     {
-     "text": "Take these herbs. Press 1 in the field and they will mend you."
+     "text": "Take some herbs. Press 1 in the field and they will mend you."
     },
     {
      "text": "Now go and see Edda. She has been asking after you."
@@ -458,7 +458,7 @@
    "portrait": "elder",
    "lines": [
     {
-     "text": "Edda is waiting at her hut. The forest will not wait much longer."
+     "text": "Edda is waiting at her hut. The forest won't wait much longer."
     }
    ]
   },
@@ -467,10 +467,10 @@
    "portrait": "edda",
    "lines": [
     {
-     "text": "The door stays shut until the Elder has spoken with you."
+     "text": "My door stays shut until the Elder has spoken with you."
     },
     {
-     "text": "Visit him at the shrine first, Totoy."
+     "text": "He is at the shrine, Totoy. Go on."
     }
    ]
   }

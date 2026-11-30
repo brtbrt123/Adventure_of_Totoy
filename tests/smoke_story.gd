@@ -67,6 +67,17 @@ func run() -> void:
 	scene.core.set_story_flags(flags)
 	check(overlay != null and overlay.get_parent() == scene.get_node("HUD"), "the overlay is in the HUD")
 	check(not caption.visible and not card.visible, "nothing before the first step")
+	# every line of the data file fits its place on one line (the strip and the card do not wrap)
+	var book: Dictionary = StoryBook.default_book()
+	for id: Variant in book["moments"]:
+		var m: Dictionary = book["moments"][id]
+		var label: Label = (caption.get_node("Text") if m["kind"] == "caption" else card.get_node("Subtitle")) as Label
+		var words: String = " ".join(PackedStringArray(m["lines"]))
+		var width: float = label.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+		check(width <= label.size.x, "%s fits on one line: %.0f of %.0f px" % [id, width, label.size.x])
+		if m["kind"] == "card":
+			var title: Label = card.get_node("Title") as Label
+			check(title.get_theme_font("font").get_string_size(str(m["title"]), HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x <= title.size.x, "%s title fits" % id)
 	# the climb caption
 	step()
 	check(caption.visible and (caption.get_node("Text") as Label).text == line(&"rootcrown_climb"), "the climb caption, the data file's words")

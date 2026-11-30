@@ -1,3 +1,17 @@
+## The chapter 1 lines rewritten (2026-11-30, Claude, on the owner's "rewrite the lines in chapter 1"; not committed)
+
+Only the words changed, in `data/dialogue/chapter1.json` (the village: 57 lines, budget 60, longest 102 of 110 characters),
+`chapter1_story.json` (Rootcrown's six moments) and `chapter1_end.json` (the card's two lines); every conversation id, flag, grant,
+speaker and line count stays, and every control hint stays true (Tab for the menu, 1 for herbs, the post's four lessons, gold
+parry / red dash). What changed: each speaker has a voice (Mira warm and practical, Tovan gruff, Edda calm, the Elder slow); the
+lines that named the removed village gate are gone (Tovan: "Talk to Mira first"); the road's thread is seeded (the key "remembers"
+that night, the Katana came back to the forge without him, the child's blue light "moved"); the beacon count stays as before (five
+dark, the forest's barely glowing). Not touched: the intro cutscene (`data/cutscenes/intro.json`, its last beat still names the
+rune gate) and the quest objectives (`data/quests/chapter1.json`, "Speak to Mira by the gate." left as the owner asked).
+Checks: `smoke_story` now also measures every caption and card line against its label (one line, no wrap): passes; core tests 617
+passed, 0 failed; STORY OK, CHAPTER END OK, VILLAGE TUTORIAL AND DIALOGUE OK (every dialogue line wraps to at most 3 rows). Before
+and after, side by side: `presentation/review/chapter1_lines/before_after.md`.
+
 ## Step 6a wired: the story caption and name card in the game (2026-11-30, Claude; committed 75f53697)
 
 The owner: "Yes, wire them". `presentation/explore/explore_scene.gd` adds `presentation/ui/story_overlay.tscn` to the HUD (under the

@@ -42,6 +42,7 @@ Open the `docs/` folder as a vault in Obsidian. Start here; every note links onw
 - [[ART_PROMPTS_GEMINI]], [[GEMINI_PROMPT_PACK]]
 - [[ASSET_BACKUP]]: every asset backed up, organized, on the owner's private Google Drive (2026-11-29), what is still missing and how to update it (`tools/backup/drive_assets.py`)
 - Review images are in `previews/`
+- The chapter 1 lines before and after the 2026-11-30 rewrite: `presentation/review/chapter1_lines/before_after.md`
 
 ## Keeping this useful
 - When you finish a piece of work, update [[STATUS]] and [[HANDOFF]], and add the new note here.

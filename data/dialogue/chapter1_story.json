@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "DRAFT LINES (Claude, 2026-11-30): the owner rewrites the text. Story moments on the road (core/story_book.gd, docs/PLAN_colossus_step6.md). Each moment: scene (where it plays), on (what starts it: {event: scene_entered} | {event: checkpoint, checkpoint} | {event: encounter_started or encounter_cleared, encounter} | {event: boss_phase, phase}), kind (caption: a narration strip near the top of the view; card: the big name card), once (true: plays once per save and sets the flag story_<id>), hold (ticks on screen, 60 a second), delay (optional: ticks before it shows; the fall waits for the LEVEL UP banner), title (cards only), lines (1-2, at most 110 characters each). Totoy stays silent: captions are narration.",
+ "note": "DRAFT LINES (Claude, 2026-11-30; rewritten the same day on the owner's ask): the owner rewrites the text. Story moments on the road (core/story_book.gd, docs/PLAN_colossus_step6.md). Each moment: scene (where it plays), on (what starts it: {event: scene_entered} | {event: checkpoint, checkpoint} | {event: encounter_started or encounter_cleared, encounter} | {event: boss_phase, phase}), kind (caption: a narration strip near the top of the view; card: the big name card), once (true: plays once per save and sets the flag story_<id>), hold (ticks on screen, 60 a second), delay (optional: ticks before it shows; the fall waits for the LEVEL UP banner), title (cards only), lines (1-2, at most 110 characters each). Totoy stays silent: captions are narration.",
  "moments": {
   "rootcrown_climb": {
    "scene": "rootcrown_layered",
@@ -8,7 +8,7 @@
    "kind": "caption",
    "once": true,
    "hold": 210,
-   "lines": ["Dead lanterns line the climb. Not one has burned since that night."]
+   "lines": ["Dead lanterns line the stair. None has burned since the beacons failed."]
   },
   "rootcrown_landing": {
    "scene": "rootcrown_layered",
@@ -16,7 +16,7 @@
    "kind": "caption",
    "once": true,
    "hold": 180,
-   "lines": ["The key hums so hard it aches in your hand."]
+   "lines": ["The key hums so hard your hand aches. The song is close."]
   },
   "colossus_name": {
    "scene": "rootcrown_layered",
@@ -33,7 +33,7 @@
    "kind": "caption",
    "once": true,
    "hold": 180,
-   "lines": ["It tears its roots from the beacon. The briars rise."]
+   "lines": ["It tears its roots out of the beacon. Briars rise around the hill."]
   },
   "colossus_phase3": {
    "scene": "rootcrown_layered",
@@ -41,7 +41,7 @@
    "kind": "caption",
    "once": true,
    "hold": 180,
-   "lines": ["The song is breaking loose. The guardian is losing itself."]
+   "lines": ["The stolen song tears loose from its chest. The guardian is losing itself."]
   },
   "colossus_fall": {
    "scene": "rootcrown_layered",
@@ -50,7 +50,7 @@
    "once": true,
    "delay": 70,
    "hold": 150,
-   "lines": ["It does not kneel. It breaks into stone and moss."]
+   "lines": ["It does not kneel. It breaks apart into stone and moss."]
   }
  }
 }
