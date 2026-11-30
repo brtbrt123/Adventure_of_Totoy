@@ -1,4 +1,4 @@
-## The chapter 1 lines rewritten (2026-11-30, Claude, on the owner's "rewrite the lines in chapter 1"; not committed)
+## The chapter 1 lines rewritten (2026-11-30, Claude, on the owner's "rewrite the lines in chapter 1"; kept and committed bd6e6c00 on "Keep and commit")
 
 Only the words changed, in `data/dialogue/chapter1.json` (the village: 57 lines, budget 60, longest 102 of 110 characters),
 `chapter1_story.json` (Rootcrown's six moments) and `chapter1_end.json` (the card's two lines); every conversation id, flag, grant,
