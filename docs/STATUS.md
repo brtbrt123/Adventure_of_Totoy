@@ -1,4 +1,4 @@
-## Step 6a wired: the story caption and name card in the game (2026-11-30, Claude; not committed)
+## Step 6a wired: the story caption and name card in the game (2026-11-30, Claude; committed 75f53697)
 
 The owner: "Yes, wire them". `presentation/explore/explore_scene.gd` adds `presentation/ui/story_overlay.tscn` to the HUD (under the
 chapter-end card), calls `sync` with the snapshot's `story_caption` / `story_card` every step, and hides it while the TAB menu, a
@@ -9,11 +9,11 @@ LEVEL UP banner (65 ticks): moments take an optional `delay` (`core/story_book.g
 the fall caption after the banner, the chapter-end card after it hiding the overlay); `test_story` checks the fall's delay;
 `smoke_chapter_end` passes with the new delay. The capture now records the scene's own overlay: `presentation/review/story_6a/`
 (`story_6a_sheet.png` the wired game, `story_6a_mock_sheet.png` the approved mock; the name card and captions match it).
-Full harness (60 suites): its only flag was my own `test_story` (the test felled the boss while the phase captions were still queued,
+Committed and pushed on the owner's "Yes, commit" (`75f53697`); only my hunks of `docs/architecture.md` went in. Full harness (60 suites): its only flag was my own `test_story` (the test felled the boss while the phase captions were still queued,
 so the fall's caption rightly waited behind them; the test now lets them finish); core tests rerun: 617 passed, 0 failed. Known: one
 blow that skips from phase 1 to 3 plays only the phase 3 caption (the core emits one phase change).
 
-## Step 6a: story moments in Rootcrown, core built, the look proposed (2026-11-30, Claude; not committed; wired, see above)
+## Step 6a: story moments in Rootcrown, core built, the look proposed (2026-11-30, Claude; committed 75f53697; wired, see above)
 
 The owner approved the step 6 plan ([[PLAN_colossus_step6]]: Totoy silent, story lines once per save, the name card on every wake,
 a fade home, Stone Ward, credits later) and said "Yes, build 6a".
